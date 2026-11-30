@@ -3629,6 +3629,52 @@ describe("stub", function () {
     });
 
     describe(".get", function () {
+        it("preserves the accessor pair across repeated replacements of a data property", function () {
+            const property = Symbol("prop");
+            const descriptor = {
+                value: "original",
+                configurable: true,
+                enumerable: false,
+                writable: true,
+            };
+            const original = Object.defineProperty({}, property, descriptor);
+
+            for (const inherited of [false, true]) {
+                const object = inherited ? Object.create(original) : original;
+                const stub = createStub(object, property).get(() => "first");
+                stub.set(function (value) {
+                    this.stored = value;
+                });
+                const setter = stub.setter;
+                stub.get(() => "second");
+
+                assert.equals(
+                    Object.getOwnPropertyDescriptor(object, property),
+                    {
+                        get: stub.getter,
+                        set: setter,
+                        configurable: true,
+                        enumerable: false,
+                    },
+                );
+                object[property] = "written";
+                assert.equals(object.stored, "written");
+                assert.equals(object[property], "second");
+
+                stub.restore();
+
+                if (inherited) {
+                    assert.isUndefined(
+                        Object.getOwnPropertyDescriptor(object, property),
+                    );
+                }
+                assert.equals(
+                    Object.getOwnPropertyDescriptor(original, property),
+                    descriptor,
+                );
+            }
+        });
+
         it("preserves paired setters on own and inherited properties", function () {
             for (const inherited of [false, true]) {
                 const original = {
