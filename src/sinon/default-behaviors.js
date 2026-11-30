@@ -1,3 +1,4 @@
+import defineAccessor from "./util/core/define-accessor.js";
 import getPropertyDescriptor from "./util/core/get-property-descriptor.js";
 import exportAsyncBehaviors from "./util/core/export-async-behaviors.js";
 import extend from "./util/core/extend.js";
@@ -288,11 +289,8 @@ const defaultBehaviors = {
         const getterSpy = spy(getterFunction);
         rootStub.getter = getterSpy;
 
-        Object.defineProperty(rootStub.rootObj, rootStub.propName, {
+        defineAccessor(rootStub.rootObj, rootStub.propName, descriptor, {
             get: getterSpy,
-            set: descriptor.set,
-            enumerable: descriptor.enumerable,
-            configurable: descriptor.configurable,
         });
 
         return fake;
@@ -312,11 +310,8 @@ const defaultBehaviors = {
         const setterSpy = spy(setterFunction);
         rootStub.setter = setterSpy;
 
-        Object.defineProperty(rootStub.rootObj, rootStub.propName, {
-            get: descriptor.get,
+        defineAccessor(rootStub.rootObj, rootStub.propName, descriptor, {
             set: setterSpy,
-            enumerable: descriptor.enumerable,
-            configurable: descriptor.configurable,
         });
 
         return fake;
