@@ -1023,6 +1023,10 @@ export default {
               "link": "/guides/how-to/fake-timers-async"
             },
             {
+              "text": "Fakes tutorial",
+              "link": "/guides/how-to/fakes-tutorial"
+            },
+            {
               "text": "Link seams (CommonJS)",
               "link": "/guides/how-to/link-seams-commonjs"
             },
