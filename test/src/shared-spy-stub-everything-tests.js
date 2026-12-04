@@ -104,6 +104,49 @@ export default function shared(createSpyOrStub) {
         assert.isFunction(obj.func1.restore);
     });
 
+    it("replaces Symbol-keyed methods", function () {
+        const method = Symbol("method");
+        function Obj() {
+            return;
+        }
+        Obj.prototype[method] = function () {
+            return;
+        };
+        const obj = new Obj();
+        obj.func1 = function () {
+            return;
+        };
+
+        createSpyOrStub(obj);
+
+        assert.isFunction(obj.func1.restore);
+        assert.isFunction(obj[method].restore);
+    });
+
+    it("does not replace well-known Symbol methods", function () {
+        class Obj {
+            static func1() {
+                return;
+            }
+
+            *[Symbol.iterator]() {
+                yield 1;
+            }
+        }
+        const obj = new Obj();
+        obj.func2 = function () {
+            return;
+        };
+
+        createSpyOrStub(obj);
+        createSpyOrStub(Obj);
+
+        refute.isFunction(obj[Symbol.iterator].restore);
+        refute.isFunction(Obj[Symbol.hasInstance].restore);
+        assert.equals([...obj], [1]);
+        assert(obj instanceof Obj);
+    });
+
     it("does not replace non-enumerable properties from Object.prototype", function () {
         const obj = {
             noop() {

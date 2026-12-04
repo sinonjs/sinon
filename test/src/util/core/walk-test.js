@@ -37,6 +37,21 @@ describe("util/core/walk", function () {
         assert(iterator.calledWith("foo"));
     });
 
+    it("should work with Symbol keys", function () {
+        const symbol = Symbol("foo");
+        const target = Object.create(null);
+        const iterator = createSpy();
+
+        target.hello = "world";
+        target[symbol] = 15;
+
+        walk(target, iterator);
+
+        assert(iterator.calledTwice);
+        assert(iterator.firstCall.calledWithExactly("hello", target));
+        assert(iterator.secondCall.calledWithExactly(symbol, target));
+    });
+
     it("should walk the prototype chain of an object", function () {
         const parentProto = Object.create(null, {
             nonEnumerableParentProp: {
