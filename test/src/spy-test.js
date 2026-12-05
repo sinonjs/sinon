@@ -2126,6 +2126,64 @@ describe("spy", function () {
             assert.isFalse(spy.returned(match.same({ id: 42 })));
             assert(spy.returned(match.same(object)));
         });
+
+        it("returns false when the call threw", function () {
+            const spy = createSpy(() => {
+                throw new Error("boom");
+            });
+
+            try {
+                spy();
+            } catch {
+                // expected
+            }
+
+            assert.isFalse(spy.firstCall.returned());
+            assert.isFalse(spy.firstCall.returned(undefined));
+            assert.isFalse(spy.returned());
+            assert.isFalse(spy.alwaysReturned());
+        });
+
+        it("returns false for every falsy thrown value", function () {
+            for (const value of [undefined, null, 0, "", false, NaN, 0n]) {
+                const spy = createSpy(() => {
+                    throw value;
+                });
+
+                try {
+                    spy();
+                } catch {
+                    // expected
+                }
+
+                assert.isFalse(spy.firstCall.returned());
+                assert.isFalse(spy.firstCall.returned(undefined));
+                assert(spy.firstCall.threw());
+            }
+        });
+
+        it("returns true only for the calls that actually returned", function () {
+            const spy = createSpy((shouldThrow) => {
+                if (shouldThrow) {
+                    throw new Error("boom");
+                }
+                return 42;
+            });
+
+            try {
+                spy(true);
+            } catch {
+                // expected
+            }
+            spy(false);
+
+            assert(spy.returned(42));
+            assert.isFalse(spy.returned());
+            assert.isFalse(spy.alwaysReturned());
+            assert.isFalse(spy.alwaysReturned(42));
+            assert.isFalse(spy.firstCall.returned(42));
+            assert(spy.lastCall.returned(42));
+        });
     });
 
     describe(".returnValues", function () {
