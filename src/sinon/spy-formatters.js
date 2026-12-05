@@ -88,10 +88,11 @@ export default {
                 j < calledArgs.length || j < expectedArgs.length;
                 ++j
             ) {
-                let calledArg = calledArgs[j];
+                const calledArg = calledArgs[j];
+                let displayedCalledArg = calledArg;
                 let expectedArg = expectedArgs[j];
                 if (calledArg) {
-                    calledArg = quoteStringValue(calledArg);
+                    displayedCalledArg = quoteStringValue(calledArg);
                 }
 
                 if (expectedArg) {
@@ -101,7 +102,7 @@ export default {
                 message += "\n";
 
                 const calledArgMessage =
-                    j < calledArgs.length ? inspect(calledArg) : "";
+                    j < calledArgs.length ? inspect(displayedCalledArg) : "";
                 if (match.isMatcher(expectedArg)) {
                     message += colorSinonMatchText(
                         expectedArg,
