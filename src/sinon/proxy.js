@@ -40,7 +40,7 @@ const proxyApi = {
      * Hook for derived implementation to return fake instances matching the
      * given arguments.
      */
-    matchingFakes(/*args, strict*/) {
+    matchingFakes(/*args*/) {
         return emptyFakes;
     },
 
