@@ -24,8 +24,8 @@ Causes the spy to invoke a callback passed as a property of an object to the spy
 
 ## More information
 
-- https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick
-- https://developer.mozilla.org/en-US/docs/Web/JavaScript/EventLoop
-- https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/setTimeout
+- https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick
+- [JavaScript execution model](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model)
+- https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout
 - YouTube: ["JavaScript Visualized - Event Loop, Web APIs, (Micro)task Queue"](https://www.youtube.com/watch?v=eiC58R16hb8) by Lydia Hallie
 - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this

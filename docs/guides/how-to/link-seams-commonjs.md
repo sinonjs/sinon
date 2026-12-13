@@ -4,9 +4,9 @@ title: How to stub out CommonJS modules
 
 # How to stub out CommonJS modules
 
-This page describes how to isolate your system under test, by targeting the [link seams](http://www.informit.com/articles/article.aspx?p=359417); replacing your dependencies with stubs you control.
+This page describes how to isolate your system under test, by targeting the [link seams](https://www.informit.com/articles/article.aspx?p=359417); replacing your dependencies with stubs you control.
 
-> If you want a better understanding of the example and get a good description of what _seams_ are, we recommend that you read the [seams (all 3 web pages)](http://www.informit.com/articles/article.aspx?p=359417) excerpt from the classic [Working Effectively with Legacy Code](https://www.goodreads.com/book/show/44919.Working_Effectively_with_Legacy_Code), though it is not strictly necessary.
+> If you want a better understanding of the example and get a good description of what _seams_ are, we recommend that you read the [seams (all 3 web pages)](https://www.informit.com/articles/article.aspx?p=359417) excerpt from the classic [Working Effectively with Legacy Code](https://www.goodreads.com/book/show/44919.Working_Effectively_with_Legacy_Code), though it is not strictly necessary.
 
 This guide targets the CommonJS module system, made popular by Node.js. There are other module systems, but until recent years this was the de-facto module system and even when the actual EcmaScript Module standard arrived in 2015, transpilers and bundlers can still _output_ code as CJS modules. For instance, TypeScript outputs CJS modules per default as of 2023, so it is still relevant, as your `import foo from './foo'` might still end up being transpiled into `const foo = require('./foo')` in the end.
 
