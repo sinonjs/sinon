@@ -22,6 +22,22 @@ Method name is optional and is used in exception messages to make them more read
 
 The same as the above.
 
+By default, an expectation expects to be called once (`minCalls: 1`, `maxCalls: 1`). Chaining stub behaviors for multiple calls (such as `onFirstCall().returns(...).onSecondCall().returns(...)`) does not update the expected call count, so calling it a second time throws `ExpectationError: ... already called once` unless you also update the count with `twice()`, `exactly(n)`, `atLeast(n)`, or `atMost(n)`:
+
+```js
+const myMock = sinon
+  .mock()
+  .twice()
+  .onFirstCall()
+  .returns("first")
+  .onSecondCall()
+  .returns("second");
+
+myMock(); // "first"
+myMock(); // "second"
+myMock.verify();
+```
+
 ## `expectation.atLeast(number);`
 
 Specify the minimum amount of calls expected.
