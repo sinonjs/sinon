@@ -18,6 +18,19 @@ describe("createStubInstance", function () {
         assert.equals(3, stub.method());
     });
 
+    it("stubs Symbol-keyed methods", function () {
+        const method = Symbol("method");
+        class Class {
+            [method]() {
+                return;
+            }
+        }
+
+        const stub = createStubInstance(Class);
+        stub[method].returns(3);
+        assert.equals(3, stub[method]());
+    });
+
     it("throws with no methods to stub", function () {
         const Class = function () {
             return;

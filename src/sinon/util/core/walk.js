@@ -7,7 +7,7 @@ const forEach = prototypes.array.forEach;
 /**
  * @callback WalkIterator
  * @param {unknown} value
- * @param {string} key
+ * @param {string | symbol} key
  * @param {object} object
  * @returns {void}
  */
@@ -27,7 +27,7 @@ function walkInternal(obj, iterator, context, originalObj, seen) {
         return;
     }
 
-    forEach(Object.getOwnPropertyNames(obj), (k) => {
+    forEach(Reflect.ownKeys(obj), (k) => {
         // Skip __proto__ because:
         // - It's not currently useful in this project.
         // - It's automatic, problematic, and deprecated.
@@ -52,7 +52,7 @@ function walkInternal(obj, iterator, context, originalObj, seen) {
 
 /**
  * Walks the prototype chain of an object and iterates over every own property
- * name encountered. The iterator is called in the same fashion that Array.prototype.forEach
+ * name and symbol encountered. The iterator is called in the same fashion that Array.prototype.forEach
  * works, where it is passed the value, key, and own object as the 1st, 2nd, and 3rd positional
  * argument, respectively. In cases where Object.getOwnPropertyNames is not available, walk will
  * default to using a simple for..in loop.
