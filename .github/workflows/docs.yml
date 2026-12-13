@@ -62,8 +62,6 @@ jobs:
 
   link-check:
     runs-on: ubuntu-latest
-    env:
-      LYCHEE_ACCEPT: '200..=299,403'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,31 +73,48 @@ jobs:
           cache-dependency-path: docs/package-lock.json
       - run: npm ci
       - run: npm run docs:build
-      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
-        id: lychee
-        with:
-          args: >
-            docs/.vitepress/dist
-            --root-dir docs/.vitepress/dist
-            --exclude "^file://"
-            --exclude "opencollective"
-            --exclude "llms"
-            --exclude "node-tap.org"
-            --exclude "reqres.in"
-            --exclude "somepage"
-            --accept '${{ env.LYCHEE_ACCEPT }}'
-          format: json
-          output: lychee/links.json
-          fail: false
-      - name: Retry HTTP 503 responses
+      - name: Install Lychee
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive=lychee-x86_64-unknown-linux-gnu.tar.gz
+          gh release download lychee-v0.24.2 --repo lycheeverse/lychee --pattern "$archive"
+          printf '%s  %s\n' 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a "$archive" | sha256sum --check
+          mkdir lychee-bin
+          tar -xzf "$archive" -C lychee-bin --strip-components=1 "${archive%.tar.gz}/lychee"
+          echo "$RUNNER_TEMP/lychee-bin" >> "$GITHUB_PATH"
+      - name: Check docs links
         working-directory: .
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          LYCHEE_EXIT_CODE: ${{ steps.lychee.outputs.exit_code }}
         run: |
-          status=$LYCHEE_EXIT_CODE
-          report=lychee/links.json
+          reports=$(mktemp -d)
+          trap 'rm -rf -- "$reports"' EXIT
+          report="$reports/links.json"
+
+          scan() {
+            status=0
+            lychee --no-progress --format json --accept '200..=299,403' "$@" > "$report" || status=$?
+            if [[ "$status" != 0 && "$status" != 2 ]]; then
+              exit "$status"
+            fi
+            if ! jq -e '.total > 0' "$report" >/dev/null; then
+              echo "Lychee did not report any links."
+              exit 1
+            fi
+            jq -r '
+              (.error_map, .timeout_map) | to_entries[] | .key as $input |
+              .value[] | [$input, .status.text, .url] | @tsv | "  \(.)"
+            ' "$report"
+          }
+
+          scan docs/.vitepress/dist --root-dir docs/.vitepress/dist \
+            --exclude '^file://' --exclude 'opencollective' --exclude 'llms' \
+            --exclude 'node-tap.org' --exclude 'reqres.in' --exclude 'somepage'
+
           for delay in 5 10; do
             if [[ "$status" != 2 ]] || ! jq -e '
               .errors > 0 and .timeouts == 0 and
@@ -108,17 +123,10 @@ jobs:
               break
             fi
             # Bare URLs can lose trailing punctuation during extraction.
-            jq -er '[.error_map[][].url] | unique[] | "<a href=\"\(. | @html)\">Retry</a>"' "$report" > lychee/retry.html
+            jq -er '[.error_map[][].url] | unique[] | "<a href=\"\(. | @html)\">Retry</a>"' "$report" > "$reports/retry.html"
             echo "Retrying links that returned HTTP 503 in ${delay}s."
             sleep "$delay"
-            report=lychee/retry.json
-            status=0
-            lychee --no-progress --format json --accept "$LYCHEE_ACCEPT" lychee/retry.html > "$report" || status=$?
-            jq -c '{total, successful, errors, timeouts, error_map, timeout_map}' "$report"
+            scan "$reports/retry.html"
           done
-          if ! jq -e '.total > 0' "$report" >/dev/null; then
-            echo "Lychee did not report any links."
-            exit 1
-          fi
           jq -r '"Link check (last attempt): \(.successful) successful, \(.errors) errors, \(.timeouts) timeouts."' "$report" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "$status"
