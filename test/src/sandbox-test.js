@@ -1315,30 +1315,53 @@ describe("Sandbox", function () {
         });
 
         it("preserves paired setters on own and inherited properties", function () {
+            const property = Symbol("foo");
             for (const inherited of [false, true]) {
                 const original = {
-                    get foo() {
+                    get [property]() {
                         return this.prop;
                     },
-                    set foo(value) {
+                    set [property](value) {
                         this.prop = value;
                     },
                 };
+                Object.defineProperty(original, property, {
+                    enumerable: false,
+                });
+                const descriptor = Object.getOwnPropertyDescriptor(
+                    original,
+                    property,
+                );
                 const object = inherited ? Object.create(original) : original;
                 object.prop = "original";
 
-                this.sandbox.replaceGetter(object, "foo", () => "replacement");
-                object.foo = "updated";
+                const replacement = this.sandbox.replaceGetter(
+                    object,
+                    property,
+                    () => "replacement",
+                );
+                object[property] = "updated";
 
                 assert.equals(object.prop, "updated");
-                assert.equals(object.foo, "replacement");
+                assert.equals(object[property], "replacement");
+
+                assert.equals(
+                    Object.getOwnPropertyDescriptor(object, property),
+                    { ...descriptor, get: replacement },
+                );
 
                 this.sandbox.restore();
 
-                assert.equals(object.foo, "updated");
+                assert.equals(object[property], "updated");
                 if (inherited) {
-                    refute(Object.getOwnPropertyDescriptor(object, "foo"));
+                    assert.isUndefined(
+                        Object.getOwnPropertyDescriptor(object, property),
+                    );
                 }
+                assert.equals(
+                    Object.getOwnPropertyDescriptor(original, property),
+                    descriptor,
+                );
             }
         });
 
@@ -1517,32 +1540,55 @@ describe("Sandbox", function () {
         });
 
         it("preserves paired getters on own and inherited properties", function () {
+            const property = Symbol("foo");
             for (const inherited of [false, true]) {
                 const original = {
-                    get foo() {
+                    get [property]() {
                         return this.prop;
                     },
-                    set foo(value) {
+                    set [property](value) {
                         this.prop = value;
                     },
                 };
+                Object.defineProperty(original, property, {
+                    enumerable: false,
+                });
+                const descriptor = Object.getOwnPropertyDescriptor(
+                    original,
+                    property,
+                );
                 const object = inherited ? Object.create(original) : original;
                 object.prop = "original";
 
-                this.sandbox.replaceSetter(object, "foo", function (value) {
-                    this.prop = `replacement ${value}`;
-                });
-                object.foo = "value";
+                const replacement = this.sandbox.replaceSetter(
+                    object,
+                    property,
+                    function (value) {
+                        this.prop = `replacement ${value}`;
+                    },
+                );
+                object[property] = "value";
 
-                assert.equals(object.foo, "replacement value");
+                assert.equals(object[property], "replacement value");
+
+                assert.equals(
+                    Object.getOwnPropertyDescriptor(object, property),
+                    { ...descriptor, set: replacement },
+                );
 
                 this.sandbox.restore();
-                object.foo = "restored";
+                object[property] = "restored";
 
-                assert.equals(object.foo, "restored");
+                assert.equals(object[property], "restored");
                 if (inherited) {
-                    refute(Object.getOwnPropertyDescriptor(object, "foo"));
+                    assert.isUndefined(
+                        Object.getOwnPropertyDescriptor(object, property),
+                    );
                 }
+                assert.equals(
+                    Object.getOwnPropertyDescriptor(original, property),
+                    descriptor,
+                );
             }
         });
 
