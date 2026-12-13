@@ -7,11 +7,81 @@ const {
     prototypes,
     calledInOrder,
     orderByFirstCall,
+    typeOf,
     global: globalObject,
 } = commons;
 const { createMatcher } = samsam;
 const { slice: arraySlice, concat, forEach, join, splice } = prototypes.array;
 const { slice: stringSlice } = prototypes.string;
+const { add: setAdd, delete: setDelete, has: setHas } = prototypes.set;
+const { defineProperty, getOwnPropertySymbols, keys: objectKeys } = Object;
+
+const MATCHED = "(matched)";
+const CIRCULAR = "[Circular]";
+
+function canTraverse(actual, expectation) {
+    return (
+        typeOf(actual) === "object" &&
+        typeOf(expectation) === "object" &&
+        !createMatcher.isMatcher(expectation) &&
+        typeof expectation.test !== "function"
+    );
+}
+
+function setProp(target, key, value) {
+    defineProperty(target, key, { value, enumerable: true });
+}
+
+function pruneMismatch(act, exp, seenA, seenE) {
+    if (typeOf(act) === "object" && act === exp) {
+        return { matched: true };
+    }
+    if (!canTraverse(act, exp)) {
+        return createMatcher({ value: exp }).test({ value: act })
+            ? { matched: true }
+            : {
+                  matched: false,
+                  expected: exp,
+                  actual: setHas(seenA, act) ? CIRCULAR : act,
+              };
+    }
+    if (setHas(seenA, act) || setHas(seenE, exp)) {
+        return {
+            matched: false,
+            expected: setHas(seenE, exp) ? CIRCULAR : exp,
+            actual: setHas(seenA, act) ? CIRCULAR : act,
+        };
+    }
+
+    setAdd(seenA, act);
+    setAdd(seenE, exp);
+    const expected = {};
+    const pruned = {};
+    let allMatched = true;
+    const keys = concat(objectKeys(exp), getOwnPropertySymbols(exp));
+
+    forEach(keys, (key) => {
+        const res = pruneMismatch(act[key], exp[key], seenA, seenE);
+        allMatched &&= res.matched;
+        setProp(expected, key, res.matched ? MATCHED : res.expected);
+        setProp(pruned, key, res.matched ? MATCHED : res.actual);
+    });
+
+    setDelete(seenA, act);
+    setDelete(seenE, exp);
+    return allMatched
+        ? { matched: true }
+        : { matched: false, expected, actual: pruned };
+}
+
+function formatMatchFailure(actual, expectation) {
+    const res = canTraverse(actual, expectation)
+        ? pruneMismatch(actual, expectation, new Set(), new Set())
+        : { matched: true };
+    return res.matched
+        ? { expected: inspect(expectation), actual: inspect(actual) }
+        : { expected: inspect(res.expected), actual: inspect(res.actual) };
+}
 
 function applyDefaults(obj, defaults) {
     for (const key of Object.keys(defaults)) {
@@ -144,10 +214,12 @@ function createAssertObject(opts) {
             if (matcher.test(actual)) {
                 assert.pass("match");
             } else {
+                const { expected, actual: formattedActual } =
+                    formatMatchFailure(actual, expectation);
                 const formatted = [
                     "expected value to match",
-                    `    expected = ${inspect(expectation)}`,
-                    `    actual = ${inspect(actual)}`,
+                    `    expected = ${expected}`,
+                    `    actual = ${formattedActual}`,
                 ];
 
                 failAssertion(this, join(formatted, "\n"));

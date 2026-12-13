@@ -2389,6 +2389,46 @@ describe("assert", function () {
                 "expected value to match\n    expected = [ 1, 3 ]\n    actual = { foo: 1 }",
             );
         });
+
+        it("assert.match summarizes matched subtrees in large nested objects", function () {
+            const large = { a: { b: { secretMatched: "hidden" } } };
+            const actual = {
+                sameRef: large,
+                deep: { a: { b: { secretMatched: "hidden" } } },
+                nested: { ok: { deeplyMatched: true }, target: "actualVal" },
+                extra: { hugeExtraKey: [1, 2, 3] },
+            };
+            const expectation = {
+                sameRef: large,
+                deep: { a: { b: { secretMatched: "hidden" } } },
+                nested: { ok: { deeplyMatched: true }, target: "expectedVal" },
+            };
+            const msg = this.message("match", actual, expectation);
+            assert.contains(msg, "expectedVal");
+            assert.contains(msg, "actualVal");
+            assert.contains(msg, "(matched)");
+            refute.contains(msg, "secretMatched");
+            refute.contains(msg, "deeplyMatched");
+            refute.contains(msg, "hugeExtraKey");
+        });
+
+        it("assert.match handles circular objects without infinite recursion", function () {
+            const actual = { value: "A" };
+            actual.self = actual;
+            const expectation = { value: "B" };
+            expectation.self = expectation;
+            const bothCircular = this.message("match", actual, expectation);
+            const leafCircular = this.message("match", actual, { self: "x" });
+            assert.contains(bothCircular, "[Circular]");
+            assert.contains(leafCircular, "[Circular]");
+        });
+
+        it("assert.match falls back to inspect for primitives and type mismatches", function () {
+            const primitiveMsg = `expected value to match\n    expected = ${inspect("bar")}\n    actual = ${inspect("foo")}`;
+            const typeMsg = `expected value to match\n    expected = ${inspect(42)}\n    actual = ${inspect({ a: 1 })}`;
+            assert.equals(this.message("match", "foo", "bar"), primitiveMsg);
+            assert.equals(this.message("match", { a: 1 }, 42), typeMsg);
+        });
     });
 
     describe("with symbol method names", function () {
