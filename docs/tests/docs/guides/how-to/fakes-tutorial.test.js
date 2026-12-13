@@ -1,4 +1,5 @@
 // Source: docs/guides/how-to/fakes-tutorial.md
+// #region setup
 import assert from "node:assert/strict";
 import tap from "tap";
 import sinon from "sinon";
@@ -9,7 +10,9 @@ async function welcomeUser(user, mailer) {
 }
 
 const user = { name: "Ada", email: "ada@example.test" };
+// #endregion setup
 
+// #region successful-delivery
 tap.test("fake supplies a successful email delivery", async () => {
   const mailer = { send: sinon.fake.resolves({ id: "message-123" }) };
 
@@ -22,7 +25,9 @@ tap.test("fake supplies a successful email delivery", async () => {
     "Welcome, Ada!"
   );
 });
+// #endregion successful-delivery
 
+// #region failed-delivery
 tap.test("fake supplies a delivery failure", async () => {
   const deliveryError = new Error("email service unavailable");
   const failingMailer = { send: sinon.fake.rejects(deliveryError) };
@@ -34,7 +39,9 @@ tap.test("fake supplies a delivery failure", async () => {
     "Welcome, Ada!"
   );
 });
+// #endregion failed-delivery
 
+// #region restore-method
 tap.test("sandbox restores the replaced method", async () => {
   const mailer = { send: sinon.fake.resolves({ id: "message-123" }) };
   const sandbox = sinon.createSandbox();
@@ -52,3 +59,4 @@ tap.test("sandbox restores the replaced method", async () => {
 
   assert.equal(mailer.send, originalSend);
 });
+// #endregion restore-method
