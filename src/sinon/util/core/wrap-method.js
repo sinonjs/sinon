@@ -30,6 +30,19 @@ function mirrorProperties(target, source) {
             target[prop] = source[prop];
         }
     }
+
+    // for...in skips non-enumerable own properties, like class static methods
+    if (typeof source === "function" && typeof target === "function") {
+        for (const prop of Object.getOwnPropertyNames(source)) {
+            if (!hasOwnProperty(target, prop)) {
+                Object.defineProperty(
+                    target,
+                    prop,
+                    Object.getOwnPropertyDescriptor(source, prop),
+                );
+            }
+        }
+    }
 }
 
 function getAccessor(object, property, method, originalDescriptor) {
