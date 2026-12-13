@@ -22,6 +22,7 @@ tap.test("shows the item when the request finishes", async (t) => {
   const loader = createLoader(sinon.stub().returns(request));
 
   const load = loader.load();
+  await Promise.resolve();
   t.same(loader.state, { loading: true, item: null });
 
   request.resolve("map");
@@ -36,6 +37,7 @@ tap.test("clears the loading state when the request fails", async (t) => {
 
   const load = loader.load();
   const rejected = t.rejects(load, error);
+  await Promise.resolve();
   t.same(loader.state, { loading: true, item: null });
 
   request.reject(error);

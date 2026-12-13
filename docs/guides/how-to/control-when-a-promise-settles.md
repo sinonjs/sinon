@@ -15,55 +15,18 @@ The example checks a loader that shows a loading state until a request finishes.
 Start the load, check the pending state, settle the dependency, and then await
 the load to check the final state.
 
-Save the example as `control-promise.test.mjs` in a project with Sinon
-installed and run `node --test control-promise.test.mjs`.
+To run this example from a Sinon checkout, use Node.js 22 or later and npm.
+Install the project and docs dependencies, build Sinon, and run the Tap test:
 
-```js
-import assert from "node:assert/strict";
-import { test } from "node:test";
-import sinon from "sinon";
-
-function createLoader(fetchItem) {
-  const state = { loading: false, item: null };
-
-  async function load() {
-    state.loading = true;
-    try {
-      state.item = await fetchItem();
-    } finally {
-      state.loading = false;
-    }
-  }
-
-  return { state, load };
-}
-
-test("shows the item when the request finishes", async () => {
-  const request = sinon.promise();
-  const loader = createLoader(sinon.stub().returns(request));
-
-  const load = loader.load();
-  assert.deepEqual(loader.state, { loading: true, item: null });
-
-  request.resolve("map");
-  await load;
-  assert.deepEqual(loader.state, { loading: false, item: "map" });
-});
-
-test("clears the loading state when the request fails", async () => {
-  const request = sinon.promise();
-  const loader = createLoader(sinon.stub().returns(request));
-  const error = new Error("offline");
-
-  const load = loader.load();
-  const rejected = assert.rejects(load, error);
-  assert.deepEqual(loader.state, { loading: true, item: null });
-
-  request.reject(error);
-  await rejected;
-  assert.deepEqual(loader.state, { loading: false, item: null });
-});
+```sh
+npm ci
+npm run build-artifacts
+cd docs
+npm ci
+npx tap --disable-coverage tests/docs/guides/how-to/control-promise.test.js
 ```
+
+<<< ../../tests/docs/guides/how-to/control-promise.test.js
 
 The rejection test starts listening for the error before rejecting the request
 and awaits that assertion before inspecting the final state. For async code
