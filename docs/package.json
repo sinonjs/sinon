@@ -32,5 +32,8 @@
   },
   "dependencies": {
     "sinon": "file:.."
+  },
+  "overrides": {
+    "glob": "^14.0.6"
   }
 }
