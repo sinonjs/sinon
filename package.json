@@ -173,6 +173,7 @@
     "istanbul-lib-processinfo@2": {
       "uuid": "^11.1.1"
     },
+    "minimatch": "^11.0.13",
     "undici": "^6.23.0"
   },
   "files": [

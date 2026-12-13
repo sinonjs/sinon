@@ -34,6 +34,7 @@
     "sinon": "file:.."
   },
   "overrides": {
-    "glob": "^14.0.6"
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.13"
   }
 }
