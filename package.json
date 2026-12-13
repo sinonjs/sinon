@@ -164,7 +164,7 @@
   },
   "overrides": {
     "@isaacs/brace-expansion": "^5.0.1",
-    "basic-ftp": "^5.2.0",
+    "basic-ftp": "^6.2.4",
     "esbuild-plugin-istanbul": {
       "nyc": "$nyc"
     },
