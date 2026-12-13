@@ -14,7 +14,6 @@ description: Curated list of external articles and related libraries for Sinon.J
 - [Stubbing HTTP Requests With Sinon](https://mherman.org/blog/2017/11/06/stubbing-http-requests-with-sinon/)
 - [Stubbing Node Authentication Middleware with Sinon](https://mherman.org/blog/2018/01/22/stubbing-node-authentication-middleware-with-sinon/)
 - [Testing ImmutableJS with Sinon custom matchers](https://www.scraggo.com/testing-immutable-js-with-sinon-custom-matchers/)
-- [SinonJS Fundamentals](https://www.pluralsight.com/courses/sinonjs-fundamentals) (Pluralsight course)
 - [Mocks vs stubs vs spies: when to use each, with Sinon examples](https://frontendatlas.com/javascript/trivia/js-mock-vs-stub-vs-spy)
 
 ## Related libraries
