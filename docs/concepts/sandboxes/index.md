@@ -25,6 +25,8 @@ This is the recommended way to use sandboxes.
 
 Unless you have an advanced setup or need a divergent configuration, you probably want to only use the default sandbox.
 
+A custom sandbox can [restore its fakes automatically with `using`](./api/restore.md#automatic-cleanup-with-using) when the scope ends.
+
 <<< @/.vitepress/tests/docs/sandboxes/_index-2.test.js
 
 [sandbox-api]: ./api/
