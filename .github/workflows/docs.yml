@@ -62,6 +62,8 @@ jobs:
 
   link-check:
     runs-on: ubuntu-latest
+    env:
+      LYCHEE_ACCEPT: '200..=299,403'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,6 +76,7 @@ jobs:
       - run: npm ci
       - run: npm run docs:build
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        id: lychee
         with:
           args: >
             docs/.vitepress/dist
@@ -84,5 +87,38 @@ jobs:
             --exclude "node-tap.org"
             --exclude "reqres.in"
             --exclude "somepage"
-            --accept '200..=299,403'
-          fail: true
+            --accept '${{ env.LYCHEE_ACCEPT }}'
+          format: json
+          output: lychee/links.json
+          fail: false
+      - name: Retry HTTP 503 responses
+        working-directory: .
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LYCHEE_EXIT_CODE: ${{ steps.lychee.outputs.exit_code }}
+        run: |
+          status=$LYCHEE_EXIT_CODE
+          report=lychee/links.json
+          for delay in 5 10; do
+            if [[ "$status" != 2 ]] || ! jq -e '
+              .errors > 0 and .timeouts == 0 and
+              all(.error_map[][]; .status.code == 503)
+            ' "$report" >/dev/null; then
+              break
+            fi
+            # Bare URLs can lose trailing punctuation during extraction.
+            jq -er '[.error_map[][].url] | unique[] | "<a href=\"\(. | @html)\">Retry</a>"' "$report" > lychee/retry.html
+            echo "Retrying links that returned HTTP 503 in ${delay}s."
+            sleep "$delay"
+            report=lychee/retry.json
+            status=0
+            lychee --no-progress --format json --accept "$LYCHEE_ACCEPT" lychee/retry.html > "$report" || status=$?
+            jq -c '{total, successful, errors, timeouts, error_map, timeout_map}' "$report"
+          done
+          if ! jq -e '.total > 0' "$report" >/dev/null; then
+            echo "Lychee did not report any links."
+            exit 1
+          fi
+          jq -r '"Link check (last attempt): \(.successful) successful, \(.errors) errors, \(.timeouts) timeouts."' "$report" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$status"
