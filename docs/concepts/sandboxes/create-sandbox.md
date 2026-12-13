@@ -13,6 +13,8 @@ description: Creates a sandbox for grouping fakes, spies, and stubs with automat
 
 Creates a new sandbox object with spies, stubs, and mocks.
 
+In runtimes that support `using` and `Symbol.dispose`, `using sandbox = sinon.createSandbox()` restores the sandbox when the scope ends. See [automatic cleanup with `using`](./api/restore.md#automatic-cleanup-with-using) for an example.
+
 # `sinon.createSandbox(config)`
 
 Creates a new sandbox object with its own set of spies, stubs, and mocks.
