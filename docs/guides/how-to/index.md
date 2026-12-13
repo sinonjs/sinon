@@ -11,5 +11,5 @@ Practical guides for common testing scenarios.
 - [Dependency injection with Sinon](./dependency-injection) — Inject a Sinon test double without intercepting imports
 - [Link seams (CommonJS)](./link-seams-commonjs) — Isolate your system under test with proxyquire
 - [Stub a dependency](./stub-dependency) — Stub a dependency of a CommonJS module
-- [Stub ES module imports](./stub-esm) — Make ES module namespaces mutable for stubbing
+- [Stub ES module imports](./stub-esm) — Stub a method on a shared object in native ES modules
 - [TypeScript and SWC](./typescript-swc) — A detailed case study on real world dependency stubbing

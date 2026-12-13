@@ -4,114 +4,46 @@ title: How to stub ES module imports
 
 # How to stub ES module imports
 
-ES Modules (ESM) are statically analyzed and their bindings are **live and immutable** by the [ECMAScript specification](https://tc39.es/ecma262/#sec-module-namespace-objects). This means that attempting to stub a named export of an ES module with Sinon will throw a `TypeError` like:
-
-```
-TypeError: ES Modules cannot be stubbed
-```
-
-This article shows how to configure Node.js to allow mutable ES module namespaces, enabling Sinon stubs to work in an ESM context.
+With native ES modules, a test cannot replace another module's exports. If you
+control the dependency, you can export an ordinary object instead and stub a
+method on that object.
 
 ## The problem
 
-Consider an ES module source file and a consumer that imports from it:
-
-### Source file: `src/math.mjs`
+Consider a module that exports a function:
 
 ```javascript
+// src/math.mjs
 export function add(a, b) {
   return a + b;
 }
 ```
 
-### Module under test: `src/calculator.mjs`
-
-```javascript
-import { add } from "./math.mjs";
-
-export function calculate(a, b) {
-  return add(a, b);
-}
-```
-
-### Test file: `test/calculator.test.mjs`
-
-```javascript
-import sinon from "sinon";
-import * as mathModule from "../src/math.mjs";
-import { calculate } from "../src/calculator.mjs";
-
-describe("calculator", () => {
-  it("should use the add function", () => {
-    // This will throw: TypeError: ES Modules cannot be stubbed
-    sinon.stub(mathModule, "add").returns(99);
-  });
-});
-```
-
-Sinon correctly raises an error here because, per the ES module spec, namespace object properties are non-writable, non-configurable, and non-deletable.
-
-## The solution: use the `esm` package with `mutableNamespace`
-
-The [`esm`](https://github.com/standard-things/esm) package is a fast, production-ready ES module loader for Node.js. It offers a `cjs.mutableNamespace` option that makes module namespace objects writable, which is what Sinon needs to install stubs.
-
-### Step 1: Install the `esm` package
-
-```bash
-npm install --save-dev esm
-```
-
-### Step 2: Create a loader / setup file
-
-Create a file at the root of your project (e.g., `esm-loader.cjs`) that enables the `cjs.mutableNamespace` option:
-
-```javascript
-// esm-loader.cjs
-require = require("esm")(module, {
-  cjs: { mutableNamespace: true },
-});
-```
-
-> **Note:** The `.cjs` extension (or `"type": "module"` absent in `package.json`) ensures this file is treated as CommonJS, which is required to call `require('esm')`.
-
-### Step 3: Register the loader when running tests
-
-Update your `package.json` test script to use `--require` to load the setup file before your test runner:
-
-```json
-{
-  "scripts": {
-    "test": "mocha --require ./esm-loader.cjs 'test/**/*.test.mjs'"
-  }
-}
-```
-
-### Step 4: Write the test
-
-Now your test can use `sinon.stub()` normally against ES module exports:
+Importing the entire module does not give the test a mutable object:
 
 ```javascript
 // test/calculator.test.mjs
 import sinon from "sinon";
 import * as mathModule from "../src/math.mjs";
-import { calculate } from "../src/calculator.mjs";
-import assert from "assert";
 
-describe("calculator", () => {
-  afterEach(() => {
-    sinon.restore();
-  });
-
-  it("should delegate to the add function", () => {
-    sinon.stub(mathModule, "add").returns(99);
-
-    const result = calculate(1, 2);
-
-    assert.equal(result, 99);
-    assert.ok(mathModule.add.calledOnce);
-  });
-});
+// TypeError: ES Modules cannot be stubbed
+sinon.stub(mathModule, "add").returns(99);
 ```
+
+The [module namespace object](https://tc39.es/ecma262/#sec-module-namespace-objects)
+exposes live bindings, but importers cannot reassign them. Preloading a CommonJS
+file that reassigns its own `require` does not change how Node.js loads these
+`.mjs` files.
+
+## Stub a method on a shared object
+
+Export an object called `math`. Both the test and the calculator import the same
+object. The calculator must call `math.add(a, b)` **when it runs** so it sees the
+replacement. Copying the method with `const { add } = math` before the test
+installs its stub would keep the original function.
+
+If you cannot change the dependency, you can instead
+[inject it into the code under test](./dependency-injection).
 
 ## Complete example: project layout
 
@@ -122,7 +54,6 @@ describe("calculator", () => {
 │   └── calculator.mjs
 ├── test
 │   └── calculator.test.mjs
-├── esm-loader.cjs
 └── package.json
 ```
 
@@ -133,82 +64,64 @@ describe("calculator", () => {
   "name": "esm-sinon-example",
   "version": "1.0.0",
   "scripts": {
-    "test": "mocha --require ./esm-loader.cjs 'test/**/*.test.mjs'"
+    "test": "mocha test/calculator.test.mjs"
   },
   "devDependencies": {
-    "esm": "^3.2.25",
     "mocha": "^10.0.0",
     "sinon": "*"
   }
 }
 ```
 
-### `esm-loader.cjs`
-
-```javascript
-require = require("esm")(module, {
-  cjs: { mutableNamespace: true },
-});
-```
-
 ### `src/math.mjs`
 
 ```javascript
-export function add(a, b) {
-  return a + b;
-}
+export const math = {
+  add(a, b) {
+    return a + b;
+  }
+};
 ```
 
 ### `src/calculator.mjs`
 
 ```javascript
-import { add } from "./math.mjs";
+import { math } from "./math.mjs";
 
 export function calculate(a, b) {
-  return add(a, b);
+  return math.add(a, b);
 }
 ```
 
 ### `test/calculator.test.mjs`
 
 ```javascript
+import assert from "node:assert/strict";
 import sinon from "sinon";
-import * as mathModule from "../src/math.mjs";
+import { math } from "../src/math.mjs";
 import { calculate } from "../src/calculator.mjs";
-import assert from "assert";
 
 describe("calculator", () => {
   afterEach(() => {
     sinon.restore();
   });
 
-  it("should use stubbed add function", () => {
-    sinon.stub(mathModule, "add").returns(42);
+  it("should use the stubbed add function", () => {
+    const add = sinon.stub(math, "add").returns(42);
 
-    const result = calculate(10, 20);
-
-    assert.equal(result, 42);
-    assert.ok(mathModule.add.calledOnceWith(10, 20));
+    assert.equal(calculate(10, 20), 42);
+    sinon.assert.calledOnceWithExactly(add, 10, 20);
   });
 
   it("should call the real add function when not stubbed", () => {
-    const result = calculate(3, 4);
-
-    assert.equal(result, 7);
+    assert.equal(calculate(3, 4), 7);
   });
 });
 ```
 
-## Why does this work?
-
-The `esm` package hooks into Node.js's module loading system. When `cjs.mutableNamespace` is set to `true`, it wraps ES module namespace objects with a `Proxy` that allows property assignment. Sinon's `stub()` function replaces the property on the namespace object; with the proxy in place, this assignment succeeds instead of throwing.
-
-## Limitations and caveats
-
-- **Only works with the `esm` package.** Native `--experimental-vm-modules` or other loaders do not support `mutableNamespace` out of the box.
-- **Transpiled output**: If you are using TypeScript or Babel that already compiles your ESM to CommonJS, this approach is not needed. [Stub the CommonJS dependency](./stub-dependency) instead.
-- **Destructured imports cannot be stubbed.** If the module under test does `import { add } from './math.mjs'` and uses `add` as a local binding, the stub on the namespace will **not** affect the already-captured binding. The consumer must access the export through the module namespace object for stubs to take effect.
-- **`mutableNamespace` is non-standard.** It deviates from the ESM specification. Consider it a testing convenience rather than a production technique.
+Run `npm install` and then `npm test` from the project root. The first test
+replaces `math.add` without reassigning the imported `math` binding.
+`sinon.restore()` restores the original method before the second test.
 
 ## Related articles
 
