@@ -130,7 +130,7 @@ If you should experience any issues moving from Sinon 5 to Sinon 6, please
 
 ## Sinon 5
 
-As with all `MAJOR` releases in [semver](http://semver.org/), there are breaking changes in `sinon@5`.
+As with all `MAJOR` releases in [semver](https://semver.org/), there are breaking changes in `sinon@5`.
 This guide will walk you through those changes.
 
 ### `spy.reset()` is removed, use `spy.resetHistory()`
@@ -179,7 +179,7 @@ describe("myFunction", function () {
 
 ## Sinon 4
 
-As with all `MAJOR` releases in [semver](http://semver.org/), there are breaking changes in `sinon@4`.
+As with all `MAJOR` releases in [semver](https://semver.org/), there are breaking changes in `sinon@4`.
 This guide will walk you through those changes.
 
 ### `sinon.stub(obj, 'nonExistingProperty')` — Throws
@@ -189,7 +189,7 @@ Trying to stub a non-existing property will now fail, to ensure you are creating
 
 ## Sinon 3
 
-As with all `MAJOR` releases in [semver](http://semver.org/), there are
+As with all `MAJOR` releases in [semver](https://semver.org/), there are
 breaking changes in `sinon@3`.
 This guide will walk you through those changes.
 
@@ -289,7 +289,7 @@ var myFakeServer = sinon.fakeServer.create({
 
 `sinon.test` and `sinon.testCase` have been extracted from the Sinon API and
 moved into their own node module, [sinon-test](https://www.npmjs.com/package/sinon-test).
-Please refer to the [sinon-test README](https://github.com/sinonjs/sinon-test/blob/master/README.md) for migration examples.
+Please refer to the [sinon-test README](https://github.com/sinonjs/sinon-test/blob/main/README.md) for migration examples.
 
 ### `stub.callsFake` replaces `stub(obj, 'meth', fn)`
 

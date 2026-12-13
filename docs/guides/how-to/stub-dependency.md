@@ -6,7 +6,7 @@ title: How to stub a dependency of a module
 
 Sinon is a stubbing library, not a module interception library. Stubbing dependencies is highly dependent on your environment and the implementation. For Node environments, we usually recommend solutions targeting [link seams](./link-seams-commonjs) or explicit dependency injection. Though in some more basic cases, you can get away with only using Sinon by modifying the module exports of the dependency.
 
-The CommonJS examples below use `require()` to obtain the dependency's exported object. The test replaces a method on that object, and the module under test calls the method through the same object. Copying the method into a local variable before it is stubbed, including through [destructuring](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment), keeps a reference to the original function instead. See [why the property lookup matters](#why-the-property-lookup-matters) and [the distinction for ES modules](#es-modules-and-transpiled-code) below.
+The CommonJS examples below use `require()` to obtain the dependency's exported object. The test replaces a method on that object, and the module under test calls the method through the same object. Copying the method into a local variable before it is stubbed, including through [destructuring](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring), keeps a reference to the original function instead. See [why the property lookup matters](#why-the-property-lookup-matters) and [the distinction for ES modules](#es-modules-and-transpiled-code) below.
 
 ## An example
 
