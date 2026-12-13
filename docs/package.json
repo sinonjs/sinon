@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test:docs": "tap 'tests/**/*.test.js' --disable-coverage",
+    "test:docs": "tap 'tests/**/*.test.js' --disable-coverage --reporter=terse",
     "docs:generate-sidebar": "node scripts/generate-sidebar.mjs",
     "docs:prebuild": "node scripts/generate-sidebar.mjs",
     "predocs:build": "npm run docs:prebuild",
