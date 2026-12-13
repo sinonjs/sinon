@@ -70,21 +70,27 @@ Attempting to stub a property that doesn't exist will fail.
 ```javascript
 const obj = { existingMethod() {} };
 
-// This may throw an error or behave unexpectedly
+// Throws: Cannot stub non-existent property nonExistentMethod
 sinon.stub(obj, "nonExistentMethod");
 ```
 
-**Solution:** Ensure the property exists first, or use `sinon.define()`:
+**Solution:** If the object should already have the method, add it before stubbing it:
 
 ```javascript
 const obj = { existingMethod() {} };
 
-// Add the method first
 obj.nonExistentMethod = function () {};
 sinon.stub(obj, "nonExistentMethod");
+sinon.restore(); // Restores the function you added
+```
 
-// Or use define, which adds a property that does not exist yet
+If the method should exist only for the test, use `sinon.define()` **instead**. It requires the property to be absent:
+
+```javascript
+const obj = { existingMethod() {} };
+
 sinon.define(obj, "nonExistentMethod", sinon.stub());
+sinon.restore(); // Removes the property
 ```
 
 ## Stubbing Non-Function Properties
