@@ -278,6 +278,14 @@ export default function wrapMethod(object, property, method) {
             });
 
             target.restore.sinon = true;
+            if (typeof Symbol.dispose === "symbol") {
+                Object.defineProperty(target, Symbol.dispose, {
+                    value: restore,
+                    enumerable: false,
+                    configurable: true,
+                    writable: true,
+                });
+            }
             if (!hasES5Support) {
                 mirrorProperties(target, wrappedMethod);
             }

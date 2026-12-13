@@ -336,6 +336,77 @@ describe("util/core/wrapMethod", function () {
         });
     });
 
+    describe("[Symbol.dispose]", function () {
+        before(function () {
+            if (typeof Symbol.dispose !== "symbol") {
+                this.skip();
+            }
+        });
+
+        beforeEach(function () {
+            this.method = function () {
+                return "original";
+            };
+            this.object = { method: this.method };
+        });
+
+        it("brings back original method", function () {
+            const wrapper = wrapMethod(this.object, "method", () => undefined);
+
+            wrapper[Symbol.dispose]();
+
+            assert.same(this.object.method, this.method);
+        });
+
+        it("restores a spy", function () {
+            const spy = createSpy(this.object, "method");
+
+            spy[Symbol.dispose]();
+
+            assert.same(this.object.method, this.method);
+        });
+
+        it("restores a stub", function () {
+            const stub = createStub(this.object, "method").returns("stubbed");
+
+            stub[Symbol.dispose]();
+
+            assert.same(this.object.method, this.method);
+        });
+
+        it("can be called after restore", function () {
+            const stub = createStub(this.object, "method");
+            stub.restore();
+
+            stub[Symbol.dispose]();
+
+            assert.same(this.object.method, this.method);
+        });
+
+        it("restores a stub when leaving a using block", function () {
+            let usingStub;
+            try {
+                // Compile separately so older supported parsers can run this file.
+                // eslint-disable-next-line no-new-func
+                usingStub = new Function(
+                    "createStub",
+                    "object",
+                    'using stub = createStub(object, "method").returns("stubbed"); return object.method();',
+                );
+            } catch (error) {
+                if (error instanceof SyntaxError) {
+                    this.skip();
+                }
+                throw error;
+            }
+
+            const result = usingStub(createStub, this.object);
+
+            assert.equals(result, "stubbed");
+            assert.same(this.object.method, this.method);
+        });
+    });
+
     describe("wrapped prototype method", function () {
         beforeEach(function () {
             this.type = function () {
