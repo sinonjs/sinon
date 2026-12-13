@@ -198,7 +198,7 @@ npm run test:docs
 
 ### Checking links
 
-Link checking requires [lychee](https://lychee.cli.rs/guides/getting-started/), which is not installed via npm. Install it separately, then run:
+Install [Lychee](https://lychee.cli.rs/guides/getting-started/) and `jq` separately from the npm dependencies. Then run:
 
 ```sh
 npm run docs:link-check

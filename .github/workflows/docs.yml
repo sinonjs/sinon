@@ -73,16 +73,11 @@ jobs:
           cache-dependency-path: docs/package-lock.json
       - run: npm ci
       - run: npm run docs:build
-      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
-        with:
-          args: >
-            docs/.vitepress/dist
-            --root-dir docs/.vitepress/dist
-            --exclude "^file://"
-            --exclude "opencollective"
-            --exclude "llms"
-            --exclude "node-tap.org"
-            --exclude "reqres.in"
-            --exclude "somepage"
-            --accept '200..=299,403'
-          fail: true
+      - name: Install Lychee
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/install-lychee.sh
+      - name: Check docs links
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run docs:link-check
