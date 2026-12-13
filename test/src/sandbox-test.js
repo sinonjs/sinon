@@ -1811,6 +1811,62 @@ describe("Sandbox", function () {
         });
     });
 
+    describe("anonymous stubs and spies", function () {
+        beforeEach(function () {
+            const sandbox = (this.sandbox = createSandbox());
+
+            this.stub = sandbox.stub().returns(1);
+            this.stubWithArgs = this.stub.withArgs(2).returns(3);
+            this.spy = sandbox.spy();
+            this.spyWithArgs = this.spy.withArgs(2);
+
+            this.stub(2);
+            this.spy(2);
+        });
+
+        it("resets their history and behavior on reset()", function () {
+            this.sandbox.reset();
+
+            refute(this.stub.called);
+            refute(this.stubWithArgs.called);
+            refute(this.spy.called);
+            refute(this.spyWithArgs.called);
+            assert.isUndefined(this.stub());
+            assert.isUndefined(this.stub(2));
+        });
+
+        it("resets their history on resetHistory()", function () {
+            this.sandbox.resetHistory();
+
+            refute(this.stub.called);
+            refute(this.stubWithArgs.called);
+            refute(this.spy.called);
+            refute(this.spyWithArgs.called);
+            assert.equals(this.stub(), 1);
+            assert.equals(this.stub(2), 3);
+        });
+
+        it("resets their behavior on resetBehavior()", function () {
+            this.sandbox.resetBehavior();
+
+            assert.isUndefined(this.stub());
+            assert.isUndefined(this.stub(2));
+            assert(this.stub.called);
+            assert(this.spy.called);
+        });
+
+        it("releases them on restore()", function () {
+            assert.equals(this.sandbox.getFakes(), [this.stub, this.spy]);
+
+            this.sandbox.restore();
+            this.sandbox.reset();
+
+            assert.equals(this.sandbox.getFakes(), []);
+            assert(this.stub.called);
+            assert(this.spyWithArgs.called);
+        });
+    });
+
     describe(".useFakeTimers", function () {
         beforeEach(function () {
             this.sandbox = new Sandbox();

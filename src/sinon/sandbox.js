@@ -204,7 +204,10 @@ export default function Sandbox(opts = {}) {
             createdSpy,
             !(args.length === 1 && typeof args[0] === "object"),
         );
-        addReturnedMethodsToCollection(result);
+        // An anonymous spy is new: it holds no fakes to collect.
+        if (args.length > 0) {
+            addReturnedMethodsToCollection(result);
+        }
         return result;
     };
     Object.defineProperty(sandbox.spy, "name", {
@@ -230,7 +233,10 @@ export default function Sandbox(opts = {}) {
             createdStub,
             !(args.length === 1 && typeof args[0] === "object"),
         );
-        addReturnedMethodsToCollection(result);
+        // An anonymous stub is new: it holds no fakes to collect.
+        if (args.length > 0) {
+            addReturnedMethodsToCollection(result);
+        }
         return result;
     };
     Object.defineProperty(sandbox.stub, "name", {
