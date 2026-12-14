@@ -238,6 +238,28 @@ describe("Sandbox", function () {
         });
     });
 
+    it("creates standalone stubs and spies without Object.getOwnPropertyNames", function () {
+        const sandbox = createSandbox();
+        const descriptor = Object.getOwnPropertyDescriptor(
+            Object,
+            "getOwnPropertyNames",
+        );
+
+        Object.defineProperty(Object, "getOwnPropertyNames", {
+            value: undefined,
+        });
+        try {
+            assert.same(sandbox.stub().returns(42)(), 42);
+
+            const spy = sandbox.spy();
+            spy();
+            assert.isTrue(spy.calledOnce);
+        } finally {
+            Object.defineProperty(Object, "getOwnPropertyNames", descriptor);
+            sandbox.restore();
+        }
+    });
+
     describe(".spy", function () {
         it("should return a spy", function () {
             const sandbox = createSandbox();
@@ -2045,6 +2067,28 @@ describe("Sandbox", function () {
                         "sandbox.restore() does not take any parameters. Perhaps you meant stub.restore()",
                 },
             );
+        });
+
+        it("restores stubbed methods in reverse creation order", function () {
+            const sandbox = createSandbox();
+            const restored = [];
+            const first = { method: noop };
+            const second = { method: noop };
+
+            for (const object of [first, second]) {
+                const stub = sandbox.stub(object, "method");
+                const restore = stub.restore;
+                stub.restore = function () {
+                    restore.call(this);
+                    restored.push(object);
+                };
+            }
+
+            sandbox.restore();
+
+            assert.same(restored.length, 2);
+            assert.same(restored[0], second);
+            assert.same(restored[1], first);
         });
 
         // https://github.com/sinonjs/sinon/issues/2192

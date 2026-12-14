@@ -50,14 +50,27 @@ describe("collectOwnMethods", function () {
 
     it("reads only own string-keyed descriptors once without calling getters", function () {
         const reads = [];
+        const fake = function () {
+            return undefined;
+        };
+        fake.restore = function () {
+            return undefined;
+        };
+        fake.restore.sinon = true;
         const target = {
             get accessor() {
                 throw new Error("Unexpected getter call");
             },
+            fake,
             [Symbol("method")]() {
                 return undefined;
             },
         };
+        Object.defineProperty(target, "__proto__", {
+            value: fake,
+            enumerable: true,
+            configurable: true,
+        });
         const object = new Proxy(target, {
             getOwnPropertyDescriptor(obj, property) {
                 reads.push(property);
@@ -68,7 +81,9 @@ describe("collectOwnMethods", function () {
             },
         });
 
-        assert.equals(collectOwnMethods(object), []);
-        assert.equals(reads, ["accessor"]);
+        const methods = collectOwnMethods(object);
+        assert.equals(reads, ["accessor", "fake"]);
+        assert.same(methods.length, 1);
+        assert.same(methods[0], fake);
     });
 });
