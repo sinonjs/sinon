@@ -16,7 +16,7 @@ const SECTIONS = [
   "fake-timers"
 ];
 
-function extractApiItems(indexPath) {
+function extractApiItems(indexPath, section) {
   const content = fs.readFileSync(indexPath, "utf-8");
   const methods = [];
   const properties = [];
@@ -51,7 +51,7 @@ function extractApiItems(indexPath) {
       let linkMatch = line.match(/^\- \[`?([^\]`]+)`?\]\(\.\/([^)]+)\)/);
       if (linkMatch) {
         const text = linkMatch[1];
-        const link = `/concepts/${indexPath.split("/")[1]}/api/${linkMatch[2]}`;
+        const link = `/concepts/${section}/api/${linkMatch[2]}`;
         if (currentSection === "methods") {
           methods.push({ text, link });
         } else if (currentSection === "properties") {
@@ -65,7 +65,7 @@ function extractApiItems(indexPath) {
       if (linkMatch && refLinks[linkMatch[2]]) {
         const text = linkMatch[1];
         const refPath = refLinks[linkMatch[2]];
-        const link = `/concepts/${indexPath.split("/")[1]}/api/${refPath.replace(/^\.\//, "")}`;
+        const link = `/concepts/${section}/api/${refPath.replace(/^\.\//, "")}`;
         if (currentSection === "methods") {
           methods.push({ text, link });
         } else if (currentSection === "properties") {
@@ -82,7 +82,7 @@ function extractApiItems(indexPath) {
       let linkMatch = line.match(/^\- \[`?([^\]`]+)`?\]\(\.\/([^)]+)\)/);
       if (linkMatch) {
         const text = linkMatch[1];
-        const link = `/concepts/${indexPath.split("/")[1]}/api/${linkMatch[2]}`;
+        const link = `/concepts/${section}/api/${linkMatch[2]}`;
         methods.push({ text, link });
         continue;
       }
@@ -91,7 +91,7 @@ function extractApiItems(indexPath) {
       if (linkMatch && refLinks[linkMatch[2]]) {
         const text = linkMatch[1];
         const refPath = refLinks[linkMatch[2]];
-        const link = `/concepts/${indexPath.split("/")[1]}/api/${refPath.replace(/^\.\//, "")}`;
+        const link = `/concepts/${section}/api/${refPath.replace(/^\.\//, "")}`;
         methods.push({ text, link });
       }
     }
@@ -135,7 +135,7 @@ function generateSidebar() {
 
       // If API index exists, extract methods/properties and add as collapsible section
       if (fs.existsSync(apiIndexPath)) {
-        const { methods, properties } = extractApiItems(apiIndexPath);
+        const { methods, properties } = extractApiItems(apiIndexPath, section);
         const apiItems = [];
 
         if (methods.length > 0) {
