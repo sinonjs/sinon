@@ -5,6 +5,8 @@ description: Flexible argument matching for assertions. Make tests more expressi
 
 # Matchers
 
+For a complete request-testing example, see [Match request arguments](/guides/how-to/match-request-arguments).
+
 ## Introduction
 
 Matchers can be passed as arguments to [`spy.calledOn`][spy-called-on], [`spy.calledWith`][spy-called-with], [`spy.returned`][spy-returned] and the
