@@ -1027,6 +1027,10 @@ export default {
               "link": "/guides/how-to/link-seams-commonjs"
             },
             {
+              "text": "Match request arguments",
+              "link": "/guides/how-to/match-request-arguments"
+            },
+            {
               "text": "Stub a dependency",
               "link": "/guides/how-to/stub-dependency"
             },
