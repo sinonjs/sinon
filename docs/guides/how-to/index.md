@@ -10,6 +10,7 @@ Practical guides for common testing scenarios.
 - [Async functions with fake timers](./fake-timers-async) — Speed up tests that depend on timers
 - [Dependency injection with Sinon](./dependency-injection) — Inject a Sinon test double without intercepting imports
 - [Link seams (CommonJS)](./link-seams-commonjs) — Isolate your system under test with proxyquire
+- [Restore stubs after each test](./sandbox-per-test) — Keep test doubles from leaking between tests
 - [Stub a dependency](./stub-dependency) — Stub a dependency of a CommonJS module
 - [Stub ES module imports](./stub-esm) — Make ES module namespaces mutable for stubbing
 - [TypeScript and SWC](./typescript-swc) — A detailed case study on real world dependency stubbing
