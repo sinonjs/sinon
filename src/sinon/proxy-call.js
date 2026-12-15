@@ -78,6 +78,10 @@ const callProto = {
     },
 
     returned: function returned(value) {
+        if (this.didThrow) {
+            return false;
+        }
+
         return deepEqual(this.returnValue, value);
     },
 
