@@ -12,9 +12,7 @@ describe("collectOwnMethods", function () {
             return undefined;
         };
         method.restore.sinon = true;
-        const obj = {
-            method,
-        };
+        const obj = Object.defineProperty({}, "method", { value: method });
 
         const methods = collectOwnMethods(obj);
         assert.equals(methods.length, 1);
@@ -48,5 +46,44 @@ describe("collectOwnMethods", function () {
 
         const methods = collectOwnMethods(obj);
         assert.equals(methods.length, 0);
+    });
+
+    it("reads only own string-keyed descriptors once without calling getters", function () {
+        const reads = [];
+        const fake = function () {
+            return undefined;
+        };
+        fake.restore = function () {
+            return undefined;
+        };
+        fake.restore.sinon = true;
+        const target = {
+            get accessor() {
+                throw new Error("Unexpected getter call");
+            },
+            fake,
+            [Symbol("method")]() {
+                return undefined;
+            },
+        };
+        Object.defineProperty(target, "__proto__", {
+            value: fake,
+            enumerable: true,
+            configurable: true,
+        });
+        const object = new Proxy(target, {
+            getOwnPropertyDescriptor(obj, property) {
+                reads.push(property);
+                return Reflect.getOwnPropertyDescriptor(obj, property);
+            },
+            getPrototypeOf() {
+                throw new Error("Unexpected prototype lookup");
+            },
+        });
+
+        const methods = collectOwnMethods(object);
+        assert.equals(reads, ["accessor", "fake"]);
+        assert.same(methods.length, 1);
+        assert.same(methods[0], fake);
     });
 });
