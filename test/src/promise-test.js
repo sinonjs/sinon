@@ -215,6 +215,65 @@ describe("promise", function () {
             assert.isUndefined(promise.resolvedValue);
         });
 
+        it("reports a synchronously resolving executor immediately", function () {
+            const result = Symbol("executor result");
+            const promise = sinon.promise((resolve) => {
+                resolve(result);
+            });
+
+            assert.equals(promise.status, "resolved");
+            assert.same(promise.resolvedValue, result);
+            assert.exception(
+                () => {
+                    promise.reject(new Error("too late"));
+                },
+                {
+                    name: "Error",
+                    message: "Promise already resolved",
+                },
+            );
+            assert.equals(promise.status, "resolved");
+        });
+
+        it("reports a synchronously rejecting executor immediately", function () {
+            const reason = new Error("executor failure");
+            const promise = sinon.promise((resolve, reject) => {
+                reject(reason);
+            });
+
+            assert.equals(promise.status, "rejected");
+            assert.same(promise.rejectedValue, reason);
+            assert.exception(
+                () => {
+                    promise.resolve("too late");
+                },
+                {
+                    name: "Error",
+                    message: "Promise already rejected",
+                },
+            );
+            assert.equals(promise.status, "rejected");
+        });
+
+        it("reports a throwing executor immediately", function () {
+            const reason = new Error("executor failure");
+            const promise = sinon.promise(() => {
+                throw reason;
+            });
+
+            assert.equals(promise.status, "rejected");
+            assert.same(promise.rejectedValue, reason);
+            assert.exception(
+                () => {
+                    promise.resolve("too late");
+                },
+                {
+                    name: "Error",
+                    message: "Promise already rejected",
+                },
+            );
+        });
+
         it("resolves the promise", async function () {
             const result = Symbol("promise result");
             const promise = sinon.promise(sinon.fake());
