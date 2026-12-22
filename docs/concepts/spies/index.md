@@ -18,6 +18,8 @@ A test spy is a function that records arguments, return value, the value of
 Some are anonymous functions, while others wrap methods that already exist in
 the system under test.
 
+For a practical example, follow the [guide to observing a real method with a spy](/guides/how-to/spy-on-method).
+
 ## Creating a spy as an anonymous function
 
 When the behavior of the spied-on function is not under test, you can use an

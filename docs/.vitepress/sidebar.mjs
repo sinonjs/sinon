@@ -1027,6 +1027,10 @@ export default {
               "link": "/guides/how-to/link-seams-commonjs"
             },
             {
+              "text": "Observe a real method with a spy",
+              "link": "/guides/how-to/spy-on-method"
+            },
+            {
               "text": "Stub a dependency",
               "link": "/guides/how-to/stub-dependency"
             },
