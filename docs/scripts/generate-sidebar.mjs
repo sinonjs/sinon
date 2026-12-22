@@ -285,6 +285,7 @@ function generateSidebar() {
 
       const howToDisplayNames = {
         "dependency-injection": "Dependency injection with Sinon",
+        "spy-on-method": "Observe a real method with a spy",
         "stub-dependency": "Stub a dependency",
         "link-seams-commonjs": "Link seams (CommonJS)",
         "stub-esm": "Stub ES module imports",
