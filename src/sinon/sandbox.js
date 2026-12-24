@@ -244,7 +244,8 @@ export default function Sandbox(opts = {}) {
     extend(sandbox.stub, sinonStub);
 
     sandbox.mock = function (...args) {
-        const m = sinonMock(...args);
+        // Use withContext to pass sandbox context for isolated callId tracking
+        const m = sinonMock.withContext(sandboxContext, ...args);
 
         addToCollection(m);
 

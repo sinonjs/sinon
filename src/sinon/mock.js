@@ -10,6 +10,17 @@ const { deepEqual } = samsam;
 const { concat, filter, forEach, every, join, push, reduce, slice, unshift } =
     prototypes.array;
 
+function mockImpl(object, context) {
+    if (!object || typeof object === "string") {
+        return mockExpectation.create(
+            object ? object : "Anonymous mock",
+            context,
+        );
+    }
+
+    return mock.create(object, context);
+}
+
 /**
  * Creates a mock for an object.
  *
@@ -17,12 +28,12 @@ const { concat, filter, forEach, every, join, push, reduce, slice, unshift } =
  * @returns {object} The mock object
  */
 export default function mock(object) {
-    if (!object || typeof object === "string") {
-        return mockExpectation.create(object ? object : "Anonymous mock");
-    }
-
-    return mock.create(object);
+    return mockImpl(object);
 }
+
+mock.withContext = function (context, object) {
+    return mockImpl(object, context);
+};
 
 function each(collection, callback) {
     const col = collection || [];
@@ -39,13 +50,17 @@ function arrayEquals(arr1, arr2, compareLength) {
 }
 
 extend(mock, {
-    create: function create(object) {
+    create: function create(object, context) {
         if (!object) {
             throw new TypeError("object is null");
         }
 
-        const mockObject = extend.nonEnum({}, mock, { object });
+        const mockObject = extend.nonEnum({}, mock, {
+            object,
+            sinonContext: context,
+        });
         delete mockObject.create;
+        delete mockObject.withContext;
 
         return mockObject;
     },
@@ -72,7 +87,7 @@ extend(mock, {
             push(this.proxies, method);
         }
 
-        const expectation = mockExpectation.create(method);
+        const expectation = mockExpectation.create(method, this.sinonContext);
         expectation.wrappedMethod = this.object[method].wrappedMethod;
         push(this.expectations[method], expectation);
 

@@ -100,6 +100,39 @@ describe("Sandbox", function () {
 
             assert.equals(fakes.length, 2);
         });
+
+        it("tracks call order of object expectations with other sandbox fakes", function () {
+            const object = {
+                method() {
+                    return;
+                },
+            };
+            const before = this.sandbox.spy();
+            const after = this.sandbox.spy();
+            const expectation = this.sandbox.mock(object).expects("method");
+
+            before();
+            object.method();
+            after();
+
+            assert.isTrue(expectation.calledImmediatelyAfter(before));
+            assert.isTrue(after.calledImmediatelyAfter(expectation));
+            this.sandbox.assert.callOrder(before, expectation, after);
+        });
+
+        it("tracks call order of anonymous expectations with other sandbox fakes", function () {
+            const before = this.sandbox.spy();
+            const after = this.sandbox.spy();
+            const expectation = this.sandbox.mock();
+
+            before();
+            expectation();
+            after();
+
+            assert.isTrue(expectation.calledImmediatelyAfter(before));
+            assert.isTrue(after.calledImmediatelyAfter(expectation));
+            this.sandbox.assert.callOrder(before, expectation, after);
+        });
     });
 
     describe("property helpers", function () {
