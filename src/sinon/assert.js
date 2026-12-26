@@ -10,7 +10,14 @@ const {
     global: globalObject,
 } = commons;
 const { createMatcher } = samsam;
-const { slice: arraySlice, concat, forEach, join, splice } = prototypes.array;
+const {
+    slice: arraySlice,
+    concat,
+    filter,
+    forEach,
+    join,
+    splice,
+} = prototypes.array;
 const { slice: stringSlice } = prototypes.string;
 
 function applyDefaults(obj, defaults) {
@@ -43,7 +50,26 @@ function createAssertObject(opts) {
         assertionLogLimit: 1e4,
     });
 
+    const listeners = { pass: [], fail: [] };
     const assert = {
+        on(event, listener) {
+            if (event !== "pass" && event !== "fail") {
+                throw new TypeError("Expected a pass or fail event");
+            }
+            if (typeof listener !== "function") {
+                throw new TypeError("Expected a listener function");
+            }
+
+            const notify = (value) => listener(value);
+            listeners[event] = concat(listeners[event], notify);
+            return () => {
+                listeners[event] = filter(
+                    listeners[event],
+                    (fn) => fn !== notify,
+                );
+            };
+        },
+
         fail: function fail(message) {
             let msg = message;
             if (cleanedAssertOptions.shouldLimitAssertionLogs) {
@@ -60,11 +86,12 @@ function createAssertObject(opts) {
             const error = new Error(msg);
             error.name = "AssertError";
 
+            forEach(listeners.fail, (listener) => listener(msg));
             throw error;
         },
 
-        pass: function pass() {
-            return;
+        pass: function pass(assertion) {
+            forEach(listeners.pass, (listener) => listener(assertion));
         },
 
         callOrder: function assertCallOrder(...spies) {
@@ -130,6 +157,7 @@ function createAssertObject(opts) {
             forEach(Object.keys(instance), (method) => {
                 if (
                     method !== "expose" &&
+                    method !== "on" &&
                     (includeFail || !/^(fail)/.test(method))
                 ) {
                     target[exposedName(prefix, method)] = instance[method];

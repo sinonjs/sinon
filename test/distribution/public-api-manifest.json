@@ -35,6 +35,11 @@
       "length": 1,
       "name": "createSandbox"
     },
+    "assert.on": {
+      "type": "function",
+      "length": 2,
+      "name": "on"
+    },
     "spy": {
       "type": "function",
       "length": 0,

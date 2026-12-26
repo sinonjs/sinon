@@ -147,6 +147,48 @@ describe("assert", function () {
         });
     });
 
+    describe(".on", function () {
+        it("reports passing and failing assertions without replacing the hooks", function () {
+            const customAssert = sinonAssert.createAssertObject();
+            const pass = sinonSpy();
+            const fail = sinonSpy();
+            customAssert.on("pass", pass);
+            customAssert.on("fail", fail);
+
+            customAssert.match(1, 1);
+            assert.exception(() => customAssert.match(1, 2), {
+                name: "AssertError",
+            });
+
+            assert(pass.calledOnceWithExactly("match"));
+            assert(fail.calledOnceWithMatch("expected value to match"));
+        });
+
+        it("removes only the subscribed listener on its own assertion object", function () {
+            const customAssert = sinonAssert.createAssertObject();
+            const first = sinonSpy();
+            const second = sinonSpy();
+            const unsubscribe = customAssert.on("pass", first);
+            customAssert.on("pass", second);
+
+            sinonAssert.match(1, 1);
+            customAssert.notCalled(sinonSpy());
+            unsubscribe();
+            customAssert.match(1, 1);
+
+            assert(first.calledOnceWithExactly("notCalled"));
+            assert(second.calledTwice);
+        });
+
+        it("rejects unknown events and invalid listeners", function () {
+            assert.exception(
+                () => sinonAssert.on("other", sinonSpy()),
+                "TypeError",
+            );
+            assert.exception(() => sinonAssert.on("pass", null), "TypeError");
+        });
+    });
+
     describe(".fail", function () {
         it("can be configured to limit the error message length", function () {
             const customAssert = sinonAssert.createAssertObject({
