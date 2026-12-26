@@ -1809,6 +1809,24 @@ describe("Sandbox", function () {
 
             assert.isTrue(noop.reset.called);
         });
+
+        it("does not reset the fake clock", function () {
+            const clock = this.sandbox.useFakeTimers(1000);
+            const callback = sinonSpy();
+
+            try {
+                setTimeout(callback, 100);
+                clock.tick(50);
+
+                this.sandbox.resetHistory();
+
+                assert.equals(clock.now, 1050);
+                clock.tick(50);
+                assert(callback.calledOnce);
+            } finally {
+                this.sandbox.restore();
+            }
+        });
     });
 
     describe(".useFakeTimers", function () {
