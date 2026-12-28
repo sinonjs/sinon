@@ -7,7 +7,7 @@ import * as jsDiff from "diff";
 
 const { prototypes } = commons;
 const { createMatcher: match } = samsam;
-const { join, map, push, slice } = prototypes.array;
+const { forEach, join, map, push, slice } = prototypes.array;
 const colorizer = new Colorizer();
 
 /**
@@ -63,6 +63,18 @@ function quoteStringValue(value) {
     return value;
 }
 
+/**
+ * The assertions accept a single spy call as well as a spy
+ *
+ * @param {object} spyOrSpyCall
+ * @returns {object[]} the calls to describe
+ */
+function getCalls(spyOrSpyCall) {
+    return typeof spyOrSpyCall.getCalls === "function"
+        ? spyOrSpyCall.getCalls()
+        : [spyOrSpyCall];
+}
+
 export default {
     c(spyInstance) {
         return timesInWords(spyInstance.callCount);
@@ -73,14 +85,15 @@ export default {
     },
 
     D(spyInstance, args) {
+        const calls = getCalls(spyInstance);
         let message = "";
 
-        for (let i = 0, l = spyInstance.callCount; i < l; ++i) {
+        forEach(calls, (call, i) => {
             // describe multiple calls
-            if (l > 1) {
+            if (calls.length > 1) {
                 message += `\nCall ${i + 1}:`;
             }
-            const calledArgs = spyInstance.getCall(i).args;
+            const calledArgs = call.args;
             const expectedArgs = slice(args);
 
             for (
@@ -118,7 +131,7 @@ export default {
                     message += colorDiffText(diff);
                 }
             }
-        }
+        });
 
         return message;
     },
@@ -138,13 +151,10 @@ export default {
     },
 
     t(spyInstance) {
-        const objects = [];
-
-        for (let i = 0, l = spyInstance.callCount; i < l; ++i) {
-            push(objects, inspect(spyInstance.thisValues[i]));
-        }
-
-        return join(objects, ", ");
+        return join(
+            map(getCalls(spyInstance), (call) => inspect(call.thisValue)),
+            ", ",
+        );
     },
 
     "*"(spyInstance, args) {
