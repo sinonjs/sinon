@@ -34,17 +34,11 @@ const applyMutations = function (mutator, object, filter) {
         if (
             propOwner !== Object.prototype &&
             prop !== "constructor" &&
-            typeof getPropertyDescriptor(propOwner, prop).value === "function"
+            typeof getPropertyDescriptor(propOwner, prop).value === "function" &&
+            (!filter || filter(object, prop))
         ) {
-            if (filter) {
-                if (filter(object, prop)) {
-                    called = true;
-                    mutator(object, prop);
-                }
-            } else {
-                called = true;
-                mutator(object, prop);
-            }
+            called = true;
+            mutator(object, prop);
         }
     });
 
