@@ -2833,6 +2833,23 @@ describe("stub", function () {
 
             assert(!spy.called);
         });
+
+        it("keeps each call's context and arguments when reconfigured", function (done) {
+            const firstContext = this.fakeContext;
+            const secondContext = {};
+            const first = createSpy();
+
+            this.stub.yieldsOnAsync(firstContext, "first");
+            this.stub(first);
+            this.stub.yieldsOnAsync(secondContext, "second");
+            this.stub(function (value) {
+                assert(first.calledOn(firstContext));
+                assert(first.calledWithExactly("first"));
+                assert.same(this, secondContext);
+                assert.same(value, "second");
+                done();
+            });
+        });
     });
 
     describe(".yieldsToAsync", function () {
