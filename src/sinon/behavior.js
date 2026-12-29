@@ -99,18 +99,14 @@ function callCallback(behavior, args) {
             throw new TypeError(getCallbackError(behavior, func, args));
         }
 
+        // The stub may be reconfigured before the next tick.
+        const { callbackContext, callbackArguments } = behavior;
         if (behavior.callbackAsync) {
             nextTick(() => {
-                func.apply(
-                    behavior.callbackContext,
-                    behavior.callbackArguments,
-                );
+                func.apply(callbackContext, callbackArguments);
             });
         } else {
-            return func.apply(
-                behavior.callbackContext,
-                behavior.callbackArguments,
-            );
+            return func.apply(callbackContext, callbackArguments);
         }
     }
 
