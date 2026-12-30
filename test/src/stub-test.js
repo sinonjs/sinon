@@ -2590,6 +2590,32 @@ describe("stub", function () {
             assert.isFunction(other.returns);
         });
 
+        it("compares primitive arguments like deepEqual", function () {
+            const stub = createStub().returns("default");
+            stub.withArgs(0).returns("zero");
+            stub.withArgs(NaN).returns("nan");
+            stub.withArgs("1", null).returns("pair");
+
+            assert.equals(stub(0), "zero");
+            assert.equals(stub(-0), "default");
+            assert.equals(stub(NaN), "nan");
+            assert.equals(stub("1", null), "pair");
+            assert.equals(stub(1, null), "default");
+            assert.equals(stub("1", undefined), "default");
+        });
+
+        it("handles many primitive configurations quickly", function () {
+            this.timeout(2000);
+            const stub = createStub();
+
+            for (let i = 0; i < 1000; i++) {
+                stub.withArgs(i).returns(i);
+            }
+            for (let i = 0; i < 1000; i++) {
+                assert.equals(stub(i), i);
+            }
+        });
+
         it("filters return values based on arguments", function () {
             const stub = createStub().returns(23);
             stub.withArgs(42).returns(99);

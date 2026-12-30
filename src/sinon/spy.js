@@ -19,12 +19,35 @@ const filter = Array.prototype.filter;
  * @returns {unknown}
  */
 
+const { is } = Object;
+
 let uuid = 0;
+
+function isPrimitive(value) {
+    return (
+        value === null ||
+        (typeof value !== "object" && typeof value !== "function")
+    );
+}
+
+// Cheap rejection: deepEqual is slow on argument arrays. Stop at the first
+// non-primitive, so that matchers run as often as they did before.
+function hasDifferentPrimitive(margs, args) {
+    let i = 0;
+    while (i < margs.length && isPrimitive(margs[i]) && isPrimitive(args[i])) {
+        if (!is(margs[i], args[i])) {
+            return true;
+        }
+        i++;
+    }
+    return false;
+}
 
 function matches(fake, args, strict) {
     const margs = fake.matchingArguments;
     if (
         margs.length <= args.length &&
+        !hasDifferentPrimitive(margs, args) &&
         deepEqual(slice(args, 0, margs.length), margs)
     ) {
         return !strict || margs.length === args.length;
