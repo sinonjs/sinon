@@ -78,6 +78,29 @@ describe("restore-object", function () {
         refute.isFunction(object.bar.restore);
     });
 
+    it("restores Symbol-keyed methods", function () {
+        const method = Symbol("method");
+        const object = {
+            [method]() {},
+        };
+        sinonStub(object, method);
+
+        restoreObject(object);
+
+        refute.isFunction(object[method].restore);
+    });
+
+    it("restores a stubbed well-known Symbol method", function () {
+        const object = {
+            [Symbol.iterator]() {},
+        };
+        sinonStub(object, Symbol.iterator);
+
+        restoreObject(object);
+
+        refute.isFunction(object[Symbol.iterator].restore);
+    });
+
     it("restores entire stubbed object", function () {
         let object = sinonStub({
             foo() {},

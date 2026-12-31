@@ -1,22 +1,34 @@
 import commons from "@sinonjs/commons";
 
-const { functionName } = commons;
+const { functionName, prototypes } = commons;
+const { filter: arrayFilter, map } = prototypes.array;
+const { has } = prototypes.set;
 import getPropertyDescriptor from "./get-property-descriptor.js";
 import walk from "./walk.js";
 
 /**
  * @callback ObjectMutator
  * @param {object} object
- * @param {string} property
+ * @param {string | symbol} property
  * @returns {void}
  */
 
 /**
  * @callback ObjectFilter
  * @param {object} object
- * @param {string} property
+ * @param {string | symbol} property
  * @returns {boolean}
  */
+
+// Built-in protocol methods such as Symbol.iterator or Symbol.hasInstance are not
+// faked when walking a whole object: fakes would break iteration, instanceof or
+// type conversion. A filter (as restoreObject uses) still sees them.
+const wellKnownSymbols = new Set(
+    arrayFilter(
+        map(Object.getOwnPropertyNames(Symbol), (name) => Symbol[name]),
+        (value) => typeof value === "symbol",
+    ),
+);
 
 const applyMutations = function (mutator, object, filter) {
     let called = false;
@@ -34,6 +46,7 @@ const applyMutations = function (mutator, object, filter) {
         if (
             propOwner !== Object.prototype &&
             prop !== "constructor" &&
+            (filter || !has(wellKnownSymbols, prop)) &&
             typeof getPropertyDescriptor(propOwner, prop).value === "function"
         ) {
             if (filter) {
