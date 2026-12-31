@@ -295,6 +295,50 @@ describe("util/core/wrapMethod", function () {
         assert.equals(object.method.prop, 42);
     });
 
+    it("mirrors non-enumerable function properties, like class static methods", function () {
+        class Original {
+            static staticMethod() {
+                return 42;
+            }
+        }
+        Object.defineProperty(Original, "hidden", { value: "secret" });
+        const object = { Original };
+
+        wrapMethod(object, "Original", () => undefined);
+
+        assert.equals(object.Original.staticMethod(), 42);
+        assert.equals(object.Original.hidden, "secret");
+        assert.isFalse(
+            Object.prototype.propertyIsEnumerable.call(
+                object.Original,
+                "staticMethod",
+            ),
+        );
+
+        object.Original.restore();
+
+        assert.same(object.Original, Original);
+    });
+
+    it("keeps class static methods when spying or stubbing a class", function () {
+        class Original {
+            static staticMethod() {
+                return 42;
+            }
+        }
+        const object = { Original };
+
+        createSpy(object, "Original");
+        assert.equals(object.Original.staticMethod(), 42);
+        object.Original.restore();
+
+        createStub(object, "Original");
+        assert.equals(object.Original.staticMethod(), 42);
+        object.Original.restore();
+
+        assert.same(object.Original, Original);
+    });
+
     it("does not mirror and overwrite existing properties", function () {
         const object = {
             method() {
