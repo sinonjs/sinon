@@ -2391,6 +2391,80 @@ describe("assert", function () {
         });
     });
 
+    describe("message for a spy call", function () {
+        it("includes the arguments of a failed calledWith", function () {
+            const { call, getMessage } = createTestContext();
+
+            const message = getMessage("calledWith", call, 1, 3);
+
+            assert.equals(
+                message,
+                `expected ${call} to be called with arguments \n${color.red(
+                    "4",
+                )} ${color.green("1")} \n3`,
+            );
+        });
+
+        it("includes the arguments of a failed calledWithExactly", function () {
+            const { call, getMessage } = createTestContext();
+
+            const message = getMessage("calledWithExactly", call, 1, 3);
+
+            assert.equals(
+                message,
+                `expected ${call} to be called with exact arguments \n${color.red(
+                    "4",
+                )} ${color.green("1")} \n3`,
+            );
+        });
+
+        it("includes the arguments of a failed calledWithMatch", function () {
+            const { call, getMessage } = createTestContext();
+
+            const message = getMessage("calledWithMatch", call, 1, 3);
+
+            assert.equals(
+                message,
+                `expected ${call} to be called with match \n${color.red(
+                    "4",
+                )} ${color.green("1")} \n3`,
+            );
+        });
+
+        it("includes the this value of a failed calledOn", function () {
+            const { call, getMessage } = createTestContext();
+            const expected = { name: "expected" };
+
+            const message = getMessage("calledOn", call, expected);
+
+            assert.equals(
+                message,
+                `expected ${call} to be called with ${inspect(
+                    expected,
+                )} as this but was called with ${inspect({ name: "first" })}`,
+            );
+        });
+
+        function createTestContext() {
+            const spy = sinonSpy();
+            spy.call({ name: "first" }, 4, 3);
+            spy.call({ name: "second" }, 5, 6);
+
+            return {
+                call: spy.firstCall,
+                getMessage(method, ...args) {
+                    try {
+                        sinonAssert[method](...args);
+                    } catch (e) {
+                        return e.message;
+                    }
+
+                    return undefined;
+                },
+            };
+        }
+    });
+
     describe("with symbol method names", function () {
         before(function () {
             if (typeof Symbol !== "function") {
