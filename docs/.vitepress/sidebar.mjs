@@ -1015,6 +1015,10 @@ export default {
               "link": "/guides/how-to/"
             },
             {
+              "text": "Control when a promise settles",
+              "link": "/guides/how-to/control-when-a-promise-settles"
+            },
+            {
               "text": "Dependency injection with Sinon",
               "link": "/guides/how-to/dependency-injection"
             },
