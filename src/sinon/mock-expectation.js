@@ -69,8 +69,11 @@ const mockExpectation = {
     minCalls: 1,
     maxCalls: 1,
 
-    create: function create(methodName) {
-        const expectation = extend.nonEnum(stub(), mockExpectation);
+    create: function create(methodName, context) {
+        const expectation = extend.nonEnum(
+            stub.withContext(context),
+            mockExpectation,
+        );
         delete expectation.create;
         expectation.method = methodName;
 
