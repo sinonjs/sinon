@@ -9,8 +9,8 @@ import { walkObjectStrict } from "./util/core/walk-object.js";
 import wrapMethod from "./util/core/wrap-method.js";
 
 const { prototypes, functionName, valueToString } = commons;
-const { deepEqual } = samsam;
-const { forEach, pop, push, slice } = prototypes.array;
+const { createMatcher: match, deepEqual } = samsam;
+const { every, forEach, pop, push, slice } = prototypes.array;
 const filter = Array.prototype.filter;
 
 /**
@@ -21,21 +21,38 @@ const filter = Array.prototype.filter;
 
 let uuid = 0;
 
-function matches(fake, args, strict) {
+function matches(fake, args) {
     const margs = fake.matchingArguments;
-    if (
+    return (
         margs.length <= args.length &&
         deepEqual(slice(args, 0, margs.length), margs)
-    ) {
-        return !strict || margs.length === args.length;
-    }
-    return false;
+    );
+}
+
+// A matcher only equals itself here, so that `withArgs(1)` does not reuse a
+// `withArgs(match.any)` fake, and no predicate runs while configuring
+function hasSameMatchingArguments(fake, args) {
+    const margs = fake.matchingArguments;
+    return (
+        margs.length === args.length &&
+        every(args, (arg, i) => {
+            const expected = margs[i];
+            if (match.isMatcher(arg) || match.isMatcher(expected)) {
+                return arg === expected;
+            }
+            return deepEqual(arg, expected);
+        })
+    );
 }
 
 // Public API
 const spyApi = {
     withArgs(...args) {
-        const matching = pop(this.matchingFakes(args, true));
+        const matching = pop(
+            filter.call(this.fakes, (fakeInstance) =>
+                hasSameMatchingArguments(fakeInstance, args),
+            ),
+        );
         if (matching) {
             return matching;
         }
@@ -70,9 +87,9 @@ const spyApi = {
     },
 
     // Override proxy default implementation
-    matchingFakes(args, strict) {
+    matchingFakes(args) {
         return filter.call(this.fakes, (fakeInstance) =>
-            matches(fakeInstance, args, strict),
+            matches(fakeInstance, args),
         );
     },
 };

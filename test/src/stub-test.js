@@ -2645,6 +2645,54 @@ describe("stub", function () {
             assert.equals(stub(expectedArgument), secondMatchedValue);
         });
 
+        it("does not reuse a matcher configuration for a literal argument", function () {
+            const stub = createStub();
+            stub.withArgs(match.any).returns("old");
+            stub.withArgs(1).returns("new");
+
+            assert.equals(stub(1), "new");
+            assert.equals(stub(2), "old");
+        });
+
+        it("does not reuse a matcher configuration after reset", function () {
+            const stub = createStub();
+            stub.withArgs(match.any).returns("old");
+            stub.reset();
+            stub.withArgs(1).returns("new");
+
+            assert.equals(stub(1), "new");
+            assert.isUndefined(stub(2));
+        });
+
+        it("reuses the configuration of the same matcher", function () {
+            const stub = createStub();
+
+            assert.same(stub.withArgs(match.any), stub.withArgs(match.any));
+        });
+
+        it("does not run matcher predicates while configuring", function () {
+            const predicate = createSpy(() => true);
+            const stub = createStub();
+            stub.withArgs(match(predicate)).returns("matched");
+            stub.withArgs(1);
+
+            assert.isFalse(predicate.called);
+            assert.equals(stub(2), "matched");
+            assert.isTrue(predicate.calledWith(2));
+        });
+
+        it("does not run matcher predicates inside a Set while configuring", function () {
+            const stub = createStub();
+            const matcher = match(() => {
+                throw new Error("predicate ran during setup");
+            });
+
+            refute.exception(() => {
+                stub.withArgs(new Set([matcher, { id: 1 }]));
+                stub.withArgs(new Set([{ id: 1 }, { id: 1 }]));
+            });
+        });
+
         it("inherits promise libraries into filtered fakes", function () {
             const stub = createStub();
             const promiseLibrary = {};

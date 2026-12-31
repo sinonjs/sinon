@@ -580,6 +580,20 @@ describe("spy", function () {
         assertSpy(spy2);
     });
 
+    it("does not share a withArgs matcher fake with a literal configuration", function () {
+        const spy = createSpy();
+        spy(1);
+        spy(2);
+
+        const anyFake = spy.withArgs(match.any);
+        const oneFake = spy.withArgs(1);
+
+        refute.same(oneFake, anyFake);
+        assert.equals(anyFake.callCount, 2);
+        assert.equals(oneFake.callCount, 1);
+        assert.equals(oneFake.args, [[1]]);
+    });
+
     describe(".named", function () {
         it("sets name and displayName", function () {
             const spy = createSpy();
