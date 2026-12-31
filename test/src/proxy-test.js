@@ -5,10 +5,12 @@ import createProxy from "../../src/sinon/proxy.js";
 import Colorizer from "../../src/sinon/colorizer.js";
 import sinonSpy from "../../src/sinon/spy.js";
 import sinonStub from "../../src/sinon/stub.js";
+import samsam from "@sinonjs/samsam";
 
 const color = new Colorizer();
 const assert = referee.assert;
 const functionName = commons.functionName;
+const createMatcher = samsam.createMatcher;
 
 let uuid = 0;
 function createFaux(func) {
@@ -235,6 +237,19 @@ describe("proxy", function () {
                         )}\n${color.red("{}")}\nCall 3:` +
                         `\n${color.red("null")}\n${color.red("undefined")}`,
                 );
+            });
+
+            it("tests matchers against the unquoted string argument", function () {
+                const faux = createFaux();
+                const test = sinonStub().returns(true);
+
+                faux("abc");
+
+                assert.equals(
+                    faux.printf("%D", createMatcher(test, "custom")),
+                    "\n'\"abc\"' custom",
+                );
+                assert(test.calledOnceWithExactly("abc"));
             });
 
             it("multiple calls without arguments", function () {
