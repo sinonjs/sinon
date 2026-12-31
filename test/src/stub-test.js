@@ -256,6 +256,32 @@ describe("stub", function () {
             assert.equals(stub(), 2);
         });
 
+        it("supersedes previous returnsThis", function () {
+            const instance = {};
+            instance.stub = createStub().returnsThis().returns(1);
+
+            assert.equals(instance.stub(), 1);
+        });
+
+        it("supersedes previous resolvesArg", function () {
+            const stub = createStub().resolvesArg(0).returns(1);
+
+            assert.equals(stub("arg"), 1);
+        });
+
+        it("supersedes previous throwsArg", function () {
+            const stub = createStub().throwsArg(0).returns(1);
+
+            assert.equals(stub(new Error()), 1);
+        });
+
+        it("supersedes previous resolvesThis", function () {
+            const instance = {};
+            instance.stub = createStub().resolvesThis().returns(1);
+
+            assert.equals(instance.stub(), 1);
+        });
+
         it("throws only on the first call", function () {
             const stub = createStub();
             stub.returns("no exception");
@@ -335,6 +361,15 @@ describe("stub", function () {
             return stub().then((actual) => {
                 assert.same(actual, 1);
                 refute(fakeFn.called);
+            });
+        });
+
+        it("supersedes previous returnsThis", function () {
+            const instance = {};
+            instance.stub = createStub().returnsThis().resolves(1);
+
+            return instance.stub().then((actual) => {
+                assert.equals(actual, 1);
             });
         });
 
@@ -567,6 +602,15 @@ describe("stub", function () {
                 refute(fakeFn.called);
             });
         });
+
+        it("supersedes previous returnsArg", function () {
+            const instance = {};
+            instance.stub = createStub().returnsArg(0).resolvesThis();
+
+            return instance.stub("arg").then((actual) => {
+                assert.same(actual, instance);
+            });
+        });
     });
 
     describe(".resolvesArg", function () {
@@ -649,6 +693,14 @@ describe("stub", function () {
             });
         });
 
+        it("supersedes previous throwsArg", function () {
+            const stub = createStub().throwsArg(0).resolvesArg(1);
+
+            return stub(new Error(), "one").then((actual) => {
+                assert.equals(actual, "one");
+            });
+        });
+
         it("does not invoke Promise.resolve when the behavior is added to the stub", function () {
             const resolveSpy = createSpy(Promise, "resolve");
             const stub = createStub();
@@ -717,6 +769,12 @@ describe("stub", function () {
             createStub(obj, "fn").callThrough().returnsArg(0);
 
             assert.equals(obj.fn("myarg"), "myarg");
+        });
+
+        it("supersedes previous throwsArg", function () {
+            const stub = createStub().throwsArg(0).returnsArg(1);
+
+            assert.equals(stub(new Error(), "myarg"), "myarg");
         });
 
         it("is superseded by returns", function () {
@@ -833,6 +891,18 @@ describe("stub", function () {
             });
         });
 
+        it("supersedes previous returnsArg", function () {
+            const stub = createStub().returnsArg(0).throwsArg(1);
+            const expectedError = new Error("catpants");
+
+            assert.exception(
+                () => {
+                    stub("myarg", expectedError);
+                },
+                (error) => error.message === expectedError.message,
+            );
+        });
+
         it("supersedes previous callsFake", function () {
             const fakeFn = createStub();
             const stub = createStub().callsFake(fakeFn).throwsArg(1);
@@ -927,6 +997,13 @@ describe("stub", function () {
             createStub(obj, "fn").callThrough().returnsThis();
 
             assert.same(obj.fn(), obj);
+        });
+
+        it("supersedes previous throws", function () {
+            const instance = {};
+            instance.stub = createStub().throws().returnsThis();
+
+            assert.same(instance.stub(), instance);
         });
     });
 

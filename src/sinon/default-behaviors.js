@@ -140,9 +140,14 @@ const defaultBehaviors = {
 
     returns: function returns(fake, value) {
         fake.callsThrough = false;
+        fake.callsThroughWithNew = false;
         fake.returnValue = value;
         fake.returnArgAt = undefined;
+        fake.returnThis = false;
+        fake.throwArgAt = undefined;
         fake.resolve = false;
+        fake.resolveArgAt = undefined;
+        fake.resolveThis = false;
         fake.reject = false;
         fake.returnValueDefined = true;
         fake.exception = undefined;
@@ -155,6 +160,18 @@ const defaultBehaviors = {
             throw new TypeError("argument index is not number");
         }
         fake.callsThrough = false;
+        fake.callsThroughWithNew = false;
+        fake.returnValue = undefined;
+        fake.returnValueDefined = false;
+        fake.returnThis = false;
+        fake.throwArgAt = undefined;
+        fake.resolve = false;
+        fake.resolveArgAt = undefined;
+        fake.resolveThis = false;
+        fake.reject = false;
+        fake.exception = undefined;
+        fake.exceptionCreator = undefined;
+        fake.fakeFn = undefined;
 
         fake.returnArgAt = index;
     },
@@ -164,6 +181,18 @@ const defaultBehaviors = {
             throw new TypeError("argument index is not number");
         }
         fake.callsThrough = false;
+        fake.callsThroughWithNew = false;
+        fake.returnValue = undefined;
+        fake.returnValueDefined = false;
+        fake.returnArgAt = undefined;
+        fake.returnThis = false;
+        fake.resolve = false;
+        fake.resolveArgAt = undefined;
+        fake.resolveThis = false;
+        fake.reject = false;
+        fake.exception = undefined;
+        fake.exceptionCreator = undefined;
+        fake.fakeFn = undefined;
 
         fake.throwArgAt = index;
     },
@@ -171,18 +200,35 @@ const defaultBehaviors = {
     returnsThis: function returnsThis(fake) {
         fake.returnThis = true;
         fake.callsThrough = false;
+        fake.callsThroughWithNew = false;
+        fake.returnValue = undefined;
+        fake.returnValueDefined = false;
+        fake.returnArgAt = undefined;
+        fake.throwArgAt = undefined;
+        fake.resolve = false;
+        fake.resolveArgAt = undefined;
+        fake.resolveThis = false;
+        fake.reject = false;
+        fake.exception = undefined;
+        fake.exceptionCreator = undefined;
+        fake.fakeFn = undefined;
     },
 
     resolves: function resolves(fake, value) {
         fake.returnValue = value;
         fake.resolve = true;
+        fake.resolveArgAt = undefined;
         fake.resolveThis = false;
         fake.reject = false;
         fake.returnValueDefined = true;
+        fake.returnArgAt = undefined;
+        fake.returnThis = false;
+        fake.throwArgAt = undefined;
         fake.exception = undefined;
         fake.exceptionCreator = undefined;
         fake.fakeFn = undefined;
         fake.callsThrough = false;
+        fake.callsThroughWithNew = false;
     },
 
     resolvesArg: function resolvesArg(fake, index) {
@@ -195,10 +241,14 @@ const defaultBehaviors = {
         fake.resolveThis = false;
         fake.reject = false;
         fake.returnValueDefined = false;
+        fake.returnArgAt = undefined;
+        fake.returnThis = false;
+        fake.throwArgAt = undefined;
         fake.exception = undefined;
         fake.exceptionCreator = undefined;
         fake.fakeFn = undefined;
         fake.callsThrough = false;
+        fake.callsThroughWithNew = false;
     },
 
     rejects: function rejects(fake, error, message) {
@@ -213,13 +263,18 @@ const defaultBehaviors = {
         }
         fake.returnValue = reason;
         fake.resolve = false;
+        fake.resolveArgAt = undefined;
         fake.resolveThis = false;
         fake.reject = true;
         fake.returnValueDefined = true;
+        fake.returnArgAt = undefined;
+        fake.returnThis = false;
+        fake.throwArgAt = undefined;
         fake.exception = undefined;
         fake.exceptionCreator = undefined;
         fake.fakeFn = undefined;
         fake.callsThrough = false;
+        fake.callsThroughWithNew = false;
 
         return fake;
     },
@@ -227,13 +282,18 @@ const defaultBehaviors = {
     resolvesThis: function resolvesThis(fake) {
         fake.returnValue = undefined;
         fake.resolve = false;
+        fake.resolveArgAt = undefined;
         fake.resolveThis = true;
         fake.reject = false;
         fake.returnValueDefined = false;
+        fake.returnArgAt = undefined;
+        fake.returnThis = false;
+        fake.throwArgAt = undefined;
         fake.exception = undefined;
         fake.exceptionCreator = undefined;
         fake.fakeFn = undefined;
         fake.callsThrough = false;
+        fake.callsThroughWithNew = false;
     },
 
     callThrough: function callThrough(fake) {
