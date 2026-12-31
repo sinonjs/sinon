@@ -359,6 +359,29 @@ describe("sinonMock", function () {
                 }
             });
 
+            it("throws with a negative or fractional count", function () {
+                const expectation = this.expectation;
+
+                assert.exception(
+                    () => {
+                        expectation.atLeast(-1);
+                    },
+                    { name: "TypeError" },
+                );
+                assert.exception(
+                    () => {
+                        expectation.atLeast(1.5);
+                    },
+                    { name: "TypeError" },
+                );
+                assert.exception(
+                    () => {
+                        expectation.atLeast(NaN);
+                    },
+                    { name: "TypeError" },
+                );
+            });
+
             it("returns expectation for chaining", function () {
                 assert.same(this.expectation.atLeast(2), this.expectation);
             });
@@ -470,6 +493,29 @@ describe("sinonMock", function () {
                             err.message === "'Symbol(apple pie)' is not number",
                     );
                 }
+            });
+
+            it("throws with a negative or fractional count", function () {
+                const expectation = this.expectation;
+
+                assert.exception(
+                    () => {
+                        expectation.atMost(-1);
+                    },
+                    { name: "TypeError" },
+                );
+                assert.exception(
+                    () => {
+                        expectation.atMost(1.5);
+                    },
+                    { name: "TypeError" },
+                );
+                assert.exception(
+                    () => {
+                        expectation.atMost(NaN);
+                    },
+                    { name: "TypeError" },
+                );
             });
 
             it("returns expectation for chaining", function () {

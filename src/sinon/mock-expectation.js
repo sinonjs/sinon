@@ -88,6 +88,12 @@ const mockExpectation = {
             throw new TypeError(`'${valueToString(num)}' is not number`);
         }
 
+        if (!Number.isInteger(num) || num < 0) {
+            throw new TypeError(
+                `'${valueToString(num)}' is not a non-negative integer`,
+            );
+        }
+
         if (!this.limitsSet) {
             this.maxCalls = null;
             this.limitsSet = true;
@@ -101,6 +107,12 @@ const mockExpectation = {
     atMost: function atMost(num) {
         if (typeof num !== "number") {
             throw new TypeError(`'${valueToString(num)}' is not number`);
+        }
+
+        if (!Number.isInteger(num) || num < 0) {
+            throw new TypeError(
+                `'${valueToString(num)}' is not a non-negative integer`,
+            );
         }
 
         if (!this.limitsSet) {
