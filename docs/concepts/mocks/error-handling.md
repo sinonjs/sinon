@@ -99,6 +99,8 @@ obj.greet("Bob");
 
 Use `withArgs("Alice")` if only the first argument matters. It accepts `greet("Alice", "morning")`, but `greet("Bob")` still throws.
 
+If both calls are expected, create a separate expectation for each name.
+
 ## Verify Auto-Restores
 
 An important behavior: `mock.verify()` automatically calls `mock.restore()`.
