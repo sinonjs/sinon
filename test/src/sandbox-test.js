@@ -238,6 +238,28 @@ describe("Sandbox", function () {
         });
     });
 
+    it("creates standalone stubs and spies without Object.getOwnPropertyNames", function () {
+        const sandbox = createSandbox();
+        const descriptor = Object.getOwnPropertyDescriptor(
+            Object,
+            "getOwnPropertyNames",
+        );
+
+        Object.defineProperty(Object, "getOwnPropertyNames", {
+            value: undefined,
+        });
+        try {
+            assert.same(sandbox.stub().returns(42)(), 42);
+
+            const spy = sandbox.spy();
+            spy();
+            assert.isTrue(spy.calledOnce);
+        } finally {
+            Object.defineProperty(Object, "getOwnPropertyNames", descriptor);
+            sandbox.restore();
+        }
+    });
+
     describe(".spy", function () {
         it("should return a spy", function () {
             const sandbox = createSandbox();
@@ -417,7 +439,7 @@ describe("Sandbox", function () {
             assert.equals(3, stub.method());
         });
 
-        it("allows providing optional returned values", function () {
+        it("resets methods with return value overrides", function () {
             const Class = function () {
                 return;
             };
@@ -430,6 +452,10 @@ describe("Sandbox", function () {
             });
 
             assert.equals(3, stub.method());
+
+            this.sandbox.reset();
+            assert.isFalse(stub.method.called);
+            assert.isUndefined(stub.method());
         });
 
         it("allows providing null as a return value", function () {
@@ -593,6 +619,30 @@ describe("Sandbox", function () {
             assert.isTrue(fakes.includes(stub));
         });
 
+        it("resets and restores a nested fake copied from the original method", function () {
+            const object = {
+                method() {
+                    return;
+                },
+            };
+            const dependency = { method: noop };
+            const nested = sinonStub(dependency, "method").returns(42);
+            const method = object.method;
+            method.nested = nested;
+
+            const stub = this.sandbox.stub(object, "method");
+            assert.same(stub.nested, nested);
+            assert.equals(stub.nested(), 42);
+
+            this.sandbox.reset();
+            assert.isFalse(nested.called);
+            assert.isUndefined(stub.nested());
+
+            this.sandbox.restore();
+            assert.same(object.method, method);
+            assert.same(dependency.method, noop);
+        });
+
         it("appends stubs to fake array", function () {
             const fakes = this.sandbox.getFakes();
 
@@ -649,6 +699,35 @@ describe("Sandbox", function () {
                 },
             };
             assert.equals(this.sandbox.stub(object), object);
+        });
+
+        it("resets and restores own and inherited methods when stubbing a whole object", function () {
+            const proto = { inherited: noop };
+            const object = Object.create(proto);
+            const own = function own() {
+                return undefined;
+            };
+            Object.defineProperty(object, "own", {
+                configurable: true,
+                value: own,
+            });
+
+            this.sandbox.stub(object);
+            object.own.returns(1);
+            object.inherited.returns(2);
+            assert.equals(object.own(), 1);
+            assert.equals(object.inherited(), 2);
+
+            this.sandbox.reset();
+            assert.isFalse(object.own.called);
+            assert.isFalse(object.inherited.called);
+            assert.isUndefined(object.own());
+            assert.isUndefined(object.inherited());
+
+            this.sandbox.restore();
+            assert.same(object.own, own);
+            assert.isFalse(Object.hasOwn(object, "inherited"));
+            assert.same(object.inherited, noop);
         });
 
         it("returns a stubbed method", function () {
@@ -1990,6 +2069,28 @@ describe("Sandbox", function () {
             );
         });
 
+        it("restores stubbed methods in reverse creation order", function () {
+            const sandbox = createSandbox();
+            const restored = [];
+            const first = { method: noop };
+            const second = { method: noop };
+
+            for (const object of [first, second]) {
+                const stub = sandbox.stub(object, "method");
+                const restore = stub.restore;
+                stub.restore = function () {
+                    restore.call(this);
+                    restored.push(object);
+                };
+            }
+
+            sandbox.restore();
+
+            assert.same(restored.length, 2);
+            assert.same(restored[0], second);
+            assert.same(restored[1], first);
+        });
+
         // https://github.com/sinonjs/sinon/issues/2192
         it("restores all fields of a spied object", function () {
             const sandbox = new Sandbox();
@@ -2199,7 +2300,7 @@ describe("Sandbox", function () {
             assert.equals(object.prop, "bar");
         });
 
-        it("allows spying on accessors and subsequently restoring them", function () {
+        it("resets and restores getter spies", function () {
             const object = {
                 get prop() {
                     return "bar";
@@ -2207,6 +2308,12 @@ describe("Sandbox", function () {
             };
             const sandbox = new Sandbox();
             const spy = sandbox.spy(object, "prop", ["get"]);
+            assert.equals(object.prop, "bar");
+            assert.isTrue(spy.get.calledOnce);
+
+            sandbox.resetHistory();
+            assert.isFalse(spy.get.called);
+
             sandbox.restore();
             const descriptor = Object.getOwnPropertyDescriptor(object, "prop");
             const getter = descriptor.get;
