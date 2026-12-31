@@ -271,7 +271,10 @@ export default function Sandbox(opts = {}) {
 
     sandbox.resetHistory = function resetHistory() {
         for (const f of collection) {
-            const method = f.resetHistory || f.reset;
+            // A clock is not a function and has no history: its reset() would
+            // rewind the time and drop all pending timers
+            const method =
+                f.resetHistory || (typeof f === "function" && f.reset);
             if (typeof method === "function") {
                 method.call(f);
             }
