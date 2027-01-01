@@ -1,6 +1,7 @@
 import commons from "@sinonjs/commons";
 import samsam from "@sinonjs/samsam";
 import collectOwnMethods from "./collect-own-methods.js";
+import defineAccessor from "./util/core/define-accessor.js";
 import getPropertyDescriptor from "./util/core/get-property-descriptor.js";
 import sinonAssert from "./assert.js";
 import * as sinonClock from "./util/fake-timers.js";
@@ -477,12 +478,7 @@ export default function Sandbox(opts = {}) {
         // store a function for restoring the replaced property
         push(fakeRestorers, getFakeRestorer(object, property));
 
-        Object.defineProperty(object, property, {
-            get: descriptor.get,
-            set: replacement,
-            configurable: true,
-            enumerable: descriptor.enumerable,
-        });
+        defineAccessor(object, property, descriptor, { set: replacement });
 
         return replacement;
     };
@@ -525,12 +521,7 @@ export default function Sandbox(opts = {}) {
         // store a function for property for restoring the replaced property
         push(fakeRestorers, getFakeRestorer(object, property));
 
-        Object.defineProperty(object, property, {
-            get: replacement,
-            set: descriptor.set,
-            configurable: true,
-            enumerable: descriptor.enumerable,
-        });
+        defineAccessor(object, property, descriptor, { get: replacement });
 
         return replacement;
     };
