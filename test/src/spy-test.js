@@ -3339,6 +3339,45 @@ describe("spy", function () {
 
             assert.exception(spy, "InvalidResetException");
         });
+
+        it("throws if called by an outer call after a recursive call returned", function () {
+            const spy = createSpy((n) => {
+                if (n === 0) {
+                    spy(1);
+                    spy.resetHistory();
+                }
+            });
+
+            assert.exception(
+                () => {
+                    spy(0);
+                },
+                { name: "InvalidResetException" },
+            );
+            assert.equals(spy.callCount, 2);
+            assert.isUndefined(spy.invoking);
+        });
+
+        it("throws if called by an outer call after a recursive call threw", function () {
+            const spy = createSpy((n) => {
+                if (n === 1) {
+                    throw new Error("inner call");
+                }
+                try {
+                    spy(1);
+                } catch {
+                    spy.resetHistory();
+                }
+            });
+
+            assert.exception(
+                () => {
+                    spy(0);
+                },
+                { name: "InvalidResetException" },
+            );
+            assert.isUndefined(spy.invoking);
+        });
     });
 
     describe(".length", function () {

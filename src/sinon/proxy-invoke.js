@@ -52,6 +52,9 @@ export default function invoke(func, thisValue, args) {
     proxyCallUtil.createCallProperties(this);
     forEach(matchings, proxyCallUtil.createCallProperties);
 
+    // A recursive call must not clear the flag for the calls still running
+    const wasInvoking = this.invoking;
+
     try {
         this.invoking = true;
 
@@ -91,7 +94,9 @@ export default function invoke(func, thisValue, args) {
         exception = e;
         didThrow = true;
     } finally {
-        delete this.invoking;
+        if (!wasInvoking) {
+            delete this.invoking;
+        }
     }
 
     // Recursive calls finish first, but their results must stay in call order.
