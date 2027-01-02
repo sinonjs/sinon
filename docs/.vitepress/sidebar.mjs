@@ -1027,6 +1027,10 @@ export default {
               "link": "/guides/how-to/link-seams-commonjs"
             },
             {
+              "text": "Sandbox per test",
+              "link": "/guides/how-to/sandbox-per-test"
+            },
+            {
               "text": "Stub a dependency",
               "link": "/guides/how-to/stub-dependency"
             },
