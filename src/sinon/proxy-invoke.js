@@ -3,7 +3,8 @@ import commons from "@sinonjs/commons";
 const { prototypes } = commons;
 import * as proxyCallUtil from "./proxy-call-util.js";
 
-const { push, forEach, map, concat } = prototypes.array;
+const { push, forEach, map, concat, filter, includes, indexOf, slice } =
+    prototypes.array;
 const ErrorConstructor = Error.prototype.constructor;
 const { bind } = Function.prototype;
 
@@ -27,8 +28,9 @@ const defaultContext = { callId: 0 };
  * @returns {unknown} The return value of the function call
  */
 export default function invoke(func, thisValue, args) {
-    const matchings = this.matchingFakes(args);
+    let matchings = this.matchingFakes(args);
     const callIndex = this.callCount;
+    const fakeCount = this.fakes ? this.fakes.length : 0;
     // Use the proxy's context if available, otherwise fall back to the default
     const ctx = this.sinonContext || defaultContext;
     const currentCallId = ctx.callId;
@@ -40,7 +42,7 @@ export default function invoke(func, thisValue, args) {
     push(this.thisValues, thisValue);
     push(this.args, args);
     push(this.callIds, currentCallId);
-    const matchingCallIndices = map(matchings, (matching) => {
+    let matchingCallIndices = map(matchings, (matching) => {
         proxyCallUtil.incrementCallCount(matching);
         push(matching.thisValues, thisValue);
         push(matching.args, args);
@@ -92,6 +94,19 @@ export default function invoke(func, thisValue, args) {
         didThrow = true;
     } finally {
         delete this.invoking;
+    }
+
+    // A fake that withArgs() created during the call copied the call before
+    // it finished, so it still needs the result.
+    if (this.fakes && this.fakes.length > fakeCount) {
+        const lateMatchings = filter(slice(this.fakes, fakeCount), (fake) =>
+            includes(fake.callIds, currentCallId),
+        );
+        matchingCallIndices = concat(
+            matchingCallIndices,
+            map(lateMatchings, (fake) => indexOf(fake.callIds, currentCallId)),
+        );
+        matchings = concat(matchings, lateMatchings);
     }
 
     // Recursive calls finish first, but their results must stay in call order.

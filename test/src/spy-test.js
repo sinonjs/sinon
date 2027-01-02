@@ -877,6 +877,76 @@ describe("spy", function () {
         });
     });
 
+    describe("withArgs created during a call", function () {
+        it("records the return value of that call", function () {
+            let callCount = 0;
+            const spy = createSpy(() => {
+                callCount += 1;
+                if (callCount === 2) {
+                    spy.withArgs(1);
+                }
+                return callCount;
+            });
+
+            spy(1);
+            spy(1);
+            const matching = spy.withArgs(1);
+
+            assert.equals(matching.returnValues, [1, 2]);
+            assert.equals(matching.lastCall.returnValue, 2);
+            assert(matching.returned(2));
+            assert.equals(matching.lastCall.stack, spy.lastCall.stack);
+        });
+
+        it("records the exception thrown by that call", function () {
+            const error = new Error("after withArgs");
+            const spy = createSpy(() => {
+                spy.withArgs(1);
+                throw error;
+            });
+
+            assert.exception(() => {
+                spy(1);
+            }, error);
+            const matching = spy.withArgs(1);
+
+            assert.equals(matching.exceptions, [error]);
+            assert(matching.threw(error));
+            assert(matching.firstCall.threw(error));
+        });
+
+        it("records the results of recursive calls in call order", function () {
+            const spy = createSpy((n) => {
+                if (n === 0) {
+                    spy(1);
+                } else {
+                    spy.withArgs();
+                }
+                return n;
+            });
+
+            spy(0);
+            const matching = spy.withArgs();
+
+            assert.equals(matching.args, [[0], [1]]);
+            assert.equals(matching.returnValues, [0, 1]);
+        });
+
+        it("leaves a fake that does not match that call alone", function () {
+            const spy = createSpy(() => {
+                spy.withArgs(2);
+                return "result";
+            });
+
+            spy(1);
+            const other = spy.withArgs(2);
+
+            assert.equals(other.callCount, 0);
+            assert.equals(other.returnValues, []);
+            assert.isNull(other.firstCall);
+        });
+    });
+
     describe(".called", function () {
         beforeEach(function () {
             this.spy = createSpy();
