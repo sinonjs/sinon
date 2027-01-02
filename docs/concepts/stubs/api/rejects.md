@@ -23,6 +23,10 @@ Causes the stub to return a Promise which rejects with an [`Error`](https://deve
 
 <<< ../../../.vitepress/tests/docs/stubs/api/rejects-2.test.js
 
+If the code under test expects a string rejection reason rather than an `Error`, use [`stub.callsFake()`](./calls-fake) to create a rejected promise when the stub is called. Passing the string to `stub.rejects()` would use it as the error name instead.
+
+<<< ../../../.vitepress/tests/docs/stubs/api/rejects-string.test.js
+
 ## `stub.rejects(errorName, errorMessage);`
 
 Causes the stub to return a Promise which rejects with an [`Error`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error), with `name` property set to the provided `errorName` and the `message` property set to the `errorMessage` argument.
