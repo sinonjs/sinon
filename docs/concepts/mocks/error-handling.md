@@ -95,19 +95,11 @@ obj.greet("Bob");
 - All defined expectations
 - Stack trace for debugging
 
-**Solution:** Either adjust the expectation or fix the call:
+**Solution:** If `"Alice"` is the expected name, fix the call to pass `"Alice"`. If `"Bob"` is correct, change the expectation to `withExactArgs("Bob")`.
 
-```javascript
-// Option 1: Use withArgs instead of withExactArgs
-mock.expects("greet").withArgs("Alice"); // Also accepts more args
+Use `withArgs("Alice")` if only the first argument matters. It accepts `greet("Alice", "morning")`, but `greet("Bob")` still throws.
 
-// Option 2: Match the expectation exactly
-obj.greet("Alice"); // Now matches
-
-// Option 3: Add multiple expectations
-mock.expects("greet").withExactArgs("Alice");
-mock.expects("greet").withExactArgs("Bob");
-```
+If both calls are expected, create a separate expectation for each name.
 
 ## Verify Auto-Restores
 
